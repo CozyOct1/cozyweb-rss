@@ -9,9 +9,9 @@
   <link rel="apple-touch-icon" sizes="192x192" href="/assets/icons/android/mipmap-xxxhdpi/ic_launcher.png">
   <style>
     @font-face {
-      font-family: 'FreePixel';
-      src: url('/assets/FreePixel.ttf') format('truetype');
-      font-weight: 100 900;
+      font-family: 'MapleMono';
+      src: url('/assets/MapleMono-NF-ThinItalic.ttf') format('truetype');
+      font-weight: 400;
       font-display: swap;
     }
 
@@ -28,6 +28,7 @@
       --text-secondary: rgba(180, 190, 200, 0.7);
       --accent: #7eb8da;
       --bg-dark: #060b18;
+      --app-font: 'MapleMono';
     }
 
     html, body {
@@ -39,7 +40,7 @@
                   radial-gradient(ellipse at 70% 80%, rgba(15, 25, 60, 0.3) 0%, transparent 50%),
                   radial-gradient(ellipse at 50% 50%, #0d1229 0%, #060b18 100%);
       color: var(--text-primary);
-      font-family: 'FreePixel', monospace;
+      font-family: var(--app-font);
       width: 100vw;
       overflow: hidden;
     }
@@ -69,21 +70,28 @@
       pointer-events: none;
     }
 
+    #page-1 {
+      pointer-events: auto;
+    }
+
     /* ============ Page 1 ============ */
     .content-overlay {
-      position: absolute;
+      position: fixed;
       top: clamp(5.5rem, 15vh, 9rem);
       left: 0;
-      z-index: 10;
+      z-index: 80;
       text-align: left;
-      font-family: 'FreePixel', monospace;
-      pointer-events: none;
+      font-family: var(--app-font);
+      pointer-events: auto;
       padding-left: clamp(2rem, 5vw, 4.5rem);
+      width: max-content;
+      max-width: min(92vw, 760px);
       transition: opacity 0.7s ease, transform 0.8s ease;
     }
 
     .intro-section h1 {
       margin: 0;
+      pointer-events: none;
     }
 
     .role-label {
@@ -124,6 +132,7 @@
       text-shadow: 0 2px 14px rgba(0, 0, 0, 0.7);
       opacity: 0;
       animation: fadeSlideIn 0.8s ease-out 1.1s forwards;
+      pointer-events: none;
     }
 
     .focus-areas li {
@@ -139,6 +148,75 @@
     .focus-areas li .keyword {
       color: rgba(239, 236, 228, 0.8);
       white-space: nowrap;
+    }
+
+    .home-actions {
+      position: relative;
+      z-index: 81;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-top: 1.6rem;
+      opacity: 0;
+      animation: fadeSlideIn 0.8s ease-out 1.35s forwards;
+      pointer-events: auto;
+    }
+
+    .home-action-button {
+      min-width: 86px;
+      height: 36px;
+      padding: 0 1rem;
+      border: 1px solid rgba(245, 224, 170, 0.58);
+      border-radius: 0;
+      background: #10182e;
+      color: #fff0d2;
+      font-family: var(--app-font);
+      font-size: 0.82rem;
+      letter-spacing: 0.12em;
+      cursor: pointer;
+      pointer-events: auto;
+      box-shadow: 0 0 0 2px rgba(8, 14, 32, 0.8);
+      transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .home-action-button:hover:not(:disabled) {
+      border-color: #f5e0aa;
+      background: #1a2440;
+      transform: translateY(-1px);
+    }
+
+    .home-action-button:disabled {
+      cursor: default;
+      opacity: 0.45;
+    }
+
+    .language-switcher {
+      position: fixed;
+      top: clamp(1rem, 3vh, 1.6rem);
+      right: clamp(1rem, 3vw, 2rem);
+      z-index: 90;
+      display: flex;
+      gap: 0.35rem;
+      pointer-events: auto;
+    }
+
+    .language-button {
+      height: 30px;
+      padding: 0 0.65rem;
+      border: 1px solid rgba(180, 210, 240, 0.32);
+      border-radius: 0;
+      background: #080e20;
+      color: rgba(239, 236, 228, 0.72);
+      font-family: var(--app-font);
+      font-size: 0.68rem;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+    }
+
+    .language-button.active {
+      border-color: #f5e0aa;
+      color: #fff0d2;
+      background: #18213a;
     }
 
     .page-nav {
@@ -191,7 +269,7 @@
     }
 
     .page-nav-label {
-      font-family: 'FreePixel', monospace;
+      font-family: var(--app-font);
       font-size: 10px;
       letter-spacing: 3px;
       text-transform: uppercase;
@@ -272,7 +350,7 @@
     }
 
     .drag-hint span {
-      font-family: 'FreePixel', monospace;
+      font-family: var(--app-font);
       font-size: 10px;
       letter-spacing: 3px;
       text-transform: uppercase;
@@ -318,7 +396,7 @@
       top: clamp(5.5rem, 15vh, 9rem);
       left: 0;
       padding-left: clamp(2rem, 5vw, 4.5rem);
-      font-family: 'FreePixel', monospace;
+      font-family: var(--app-font);
     }
 
     .map-overlay .map-title .eyebrow,
@@ -385,6 +463,179 @@
       color: rgba(239, 236, 228, 0.75);
     }
 
+    .origin-detail.place-dialog {
+      position: fixed;
+      left: clamp(2rem, 5vw, 4.5rem);
+      top: clamp(15rem, 34vh, 20rem);
+      z-index: 40;
+      width: min(440px, 36vw);
+      max-width: min(440px, 36vw);
+      height: min(430px, 48vh);
+      padding: 0;
+      opacity: 0;
+      transform: translateY(8px);
+      border: 2px solid #f5e0aa;
+      border-radius: 0;
+      background: #080e20 !important;
+      box-shadow:
+        0 0 0 2px #121a30,
+        0 0 0 4px #5a6e8c,
+        0 18px 48px #000000;
+      pointer-events: auto !important;
+      overflow: hidden;
+    }
+
+    .origin-detail.place-dialog.visible {
+      opacity: 1 !important;
+      transform: translateY(0) !important;
+      pointer-events: auto !important;
+    }
+
+    .origin-detail.place-dialog:not(.visible) {
+      pointer-events: none !important;
+    }
+
+    .pixel-chat {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      background: #080e20 !important;
+      opacity: 1 !important;
+      pointer-events: auto !important;
+    }
+
+    .pixel-chat-log {
+      flex: 1;
+      min-height: 0;
+      padding: 0.85rem 0.9rem;
+      overflow-y: auto;
+      background: #080e20 !important;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(245, 224, 170, 0.45) rgba(8, 14, 32, 0.35);
+    }
+
+    .pixel-chat-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.65rem;
+      margin-bottom: 0.82rem;
+    }
+
+    .pixel-chat-row.user {
+      justify-content: flex-end;
+    }
+
+    .pixel-avatar {
+      flex: 0 0 auto;
+      width: 38px;
+      height: 38px;
+      border: 2px solid #f5e0aa;
+      border-radius: 50%;
+      background: #0e162c;
+      box-shadow: 0 0 0 2px #080e20;
+      overflow: hidden;
+    }
+
+    .pixel-avatar.npc {
+      image-rendering: pixelated;
+      background-image: url('/assets/IttyBitty NPC 4.png');
+      background-size: 570px 304px;
+      background-position: -38px -152px;
+      background-repeat: no-repeat;
+    }
+
+    .pixel-avatar.user {
+      display: grid;
+      place-items: center;
+      color: #080e20;
+      background: #f5e0aa;
+      font-size: 0.7rem;
+      letter-spacing: 0.08em;
+    }
+
+    .pixel-message {
+      max-width: calc(100% - 52px);
+      padding: 0.65rem 0.72rem;
+      border: 1px solid #526078;
+      background: #111b34;
+      color: #efece4;
+      font-size: 0.76rem;
+      letter-spacing: 0.04em;
+      line-height: 1.55;
+      text-shadow: none;
+    }
+
+    .pixel-chat-row.user .pixel-message {
+      border-color: #a99768;
+      background: #2b2b2c;
+      color: #fff0d2;
+    }
+
+    .pixel-chat-composer {
+      display: flex;
+      gap: 0.5rem;
+      padding: 0.72rem;
+      border-top: 2px solid #8f8056;
+      background: #050a18;
+    }
+
+    .pixel-chat-input {
+      min-width: 0;
+      flex: 1;
+      height: 34px;
+      padding: 0 0.7rem;
+      border: 1px solid #526078;
+      border-radius: 0;
+      outline: none;
+      background: #080e20;
+      color: #fff0d2;
+      font-family: var(--app-font);
+      font-size: 0.68rem;
+      letter-spacing: 0.04em;
+    }
+
+    .pixel-chat-input:disabled {
+      color: rgba(180, 190, 200, 0.56);
+    }
+
+    .pixel-chat-send {
+      width: 38px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      border: 1px solid #f5e0aa;
+      border-radius: 0;
+      background: #2a2a25;
+      color: #fff0d2;
+      cursor: pointer;
+      pointer-events: auto !important;
+    }
+
+    .pixel-chat-send svg {
+      width: 16px;
+      height: 16px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .pixel-chat-send:hover:not(:disabled) {
+      background: #383527;
+    }
+
+    .pixel-chat-send:disabled {
+      cursor: default;
+      opacity: 0.45;
+    }
+
+    .pixel-chat-send.is-disabled {
+      cursor: default;
+      opacity: 0.45;
+    }
+
     .journey-overlay {
       position: absolute;
       inset: 0;
@@ -414,6 +665,22 @@
         font-size: 0.75rem;
       }
 
+      .home-actions {
+        gap: 0.55rem;
+        margin-top: 1.15rem;
+      }
+
+      .home-action-button {
+        min-width: 72px;
+        height: 32px;
+        padding: 0 0.7rem;
+        font-size: 0.68rem;
+      }
+
+      .language-switcher {
+        right: 0.8rem;
+      }
+
       .map-overlay .map-title,
       .journey-overlay .map-title {
         left: 0;
@@ -423,6 +690,40 @@
       .origin-detail {
         max-width: min(360px, 72vw);
         margin-top: 1rem;
+      }
+
+      .origin-detail.place-dialog {
+        width: min(360px, 72vw);
+        max-width: min(360px, 72vw);
+        height: min(360px, 45vh);
+        padding: 0;
+      }
+
+      .pixel-chat-log {
+        padding: 0.7rem;
+      }
+
+      .pixel-avatar {
+        width: 32px;
+        height: 32px;
+      }
+
+      .pixel-avatar.npc {
+        background-size: 480px 256px;
+        background-position: -32px -128px;
+      }
+
+      .pixel-message {
+        max-width: calc(100% - 44px);
+        font-size: 0.62rem;
+      }
+
+      .pixel-chat-composer {
+        padding: 0.55rem;
+      }
+
+      .pixel-chat-send {
+        width: 58px;
       }
 
       .origin-detail .question,
@@ -568,7 +869,7 @@
 
     .loader-text {
       margin-top: 2.5rem;
-      font-family: 'FreePixel', monospace;
+      font-family: var(--app-font);
       font-size: 0.8rem;
       font-weight: 400;
       letter-spacing: 0.35em;
@@ -719,7 +1020,7 @@
       <div class="satellite satellite-2"></div>
       <div class="satellite satellite-3"></div>
     </div>
-    <span class="loader-text">Initializing</span>
+    <span class="loader-text" data-i18n="Initializing">Initializing</span>
     <div class="loader-bar-track">
       <div class="loader-bar-fill" id="loader-bar-fill"></div>
     </div>
@@ -732,7 +1033,7 @@
     <div class="content-overlay" id="content-overlay">
       <div class="intro-section">
         <h1>
-          <span class="role-label">AI Application Engineer</span>
+          <span class="role-label" data-i18n="AI Application Engineer">AI Application Engineer</span>
           <span class="name-title">Cozy</span>
         </h1>
         <ul class="focus-areas">
@@ -742,6 +1043,11 @@
           <li><span class="slash">/</span><span class="keyword">Agent</span></li>
           <li><span class="slash">/</span><span class="keyword">Application</span></li>
         </ul>
+        <div class="home-actions" aria-label="Homepage sections">
+          <button class="home-action-button" id="about-action-button" type="button" data-i18n="About">About</button>
+          <button class="home-action-button" type="button" disabled data-i18n="Blog">Blog</button>
+          <button class="home-action-button" type="button" disabled data-i18n="Projects">Projects</button>
+        </div>
 
       </div>
     </div>
@@ -758,7 +1064,7 @@
           </svg>
         </div>
       </div>
-      <span>Drag to rotate</span>
+      <span data-i18n="Drag to rotate">Drag to rotate</span>
     </div>
 
 
@@ -769,54 +1075,106 @@
   <section class="page-section" id="page-2">
     <div class="map-overlay" id="map-overlay">
       <div class="map-title">
-        <span class="eyebrow">First Stop</span>
-        <span class="main">Fuyang, Anhui</span>
+        <span class="eyebrow" data-i18n="First Stop">First Stop</span>
+        <span class="main" data-i18n="Fuyang, Anhui">Fuyang, Anhui</span>
         <span class="sub">32.89°N, 115.81°E</span>
-        <div class="origin-detail" id="origin-detail">
-          <span class="question" id="origin-detail-question">Click the character to ask about this place.</span>
-          <p class="answer" id="origin-detail-answer"></p>
-        </div>
       </div>
       <!-- profile-card removed -->
     </div>
   </section>
 
+  <div class="origin-detail place-dialog" id="origin-detail">
+    <div class="pixel-chat" aria-label="Fuyang dialog">
+      <div class="pixel-chat-log" id="fuyang-chat-log"></div>
+      <div class="pixel-chat-composer">
+        <input class="pixel-chat-input" id="fuyang-chat-input" type="text" readonly aria-label="Preset question">
+        <button class="pixel-chat-send" id="fuyang-chat-send" type="button" aria-label="Send preset question">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M22 2 11 13"></path>
+            <path d="m22 2-7 20-4-9-9-4Z"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- Page 3: Journey to Hefei -->
   <section class="page-section" id="page-3">
     <div class="journey-overlay" id="journey-overlay">
       <div class="map-title">
-        <span class="eyebrow">Second Stop</span>
-        <span class="main">Hefei, Anhui</span>
+        <span class="eyebrow" data-i18n="Second Stop">Second Stop</span>
+        <span class="main" data-i18n="Hefei, Anhui">Hefei, Anhui</span>
         <span class="sub">31.82°N, 117.25°E</span>
-        <div class="origin-detail" id="hefei-detail">
-          <span class="question" id="hefei-detail-question">Click the character to ask about this place.</span>
-          <p class="answer" id="hefei-detail-answer"></p>
-        </div>
       </div>
     </div>
   </section>
+
+  <div class="origin-detail place-dialog" id="hefei-detail">
+    <div class="pixel-chat" aria-label="Hefei dialog">
+      <div class="pixel-chat-log" id="hefei-chat-log"></div>
+      <div class="pixel-chat-composer">
+        <input class="pixel-chat-input" id="hefei-chat-input" type="text" readonly aria-label="Preset question">
+        <button class="pixel-chat-send" id="hefei-chat-send" type="button" aria-label="Send preset question">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M22 2 11 13"></path>
+            <path d="m22 2-7 20-4-9-9-4Z"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
 
   <!-- Page 4: Journey to Hangzhou -->
   <section class="page-section" id="page-4">
     <div class="journey-overlay" id="hangzhou-overlay">
       <div class="map-title">
-        <span class="eyebrow">Third Stop</span>
-        <span class="main">Hangzhou, Zhejiang</span>
+        <span class="eyebrow" data-i18n="Third Stop">Third Stop</span>
+        <span class="main" data-i18n="Hangzhou, Zhejiang">Hangzhou, Zhejiang</span>
         <span class="sub">30.27°N, 120.15°E</span>
       </div>
     </div>
   </section>
 
+  <div class="origin-detail place-dialog" id="hangzhou-detail">
+    <div class="pixel-chat" aria-label="Hangzhou dialog">
+      <div class="pixel-chat-log" id="hangzhou-chat-log"></div>
+      <div class="pixel-chat-composer">
+        <input class="pixel-chat-input" id="hangzhou-chat-input" type="text" readonly aria-label="Preset question">
+        <button class="pixel-chat-send" id="hangzhou-chat-send" type="button" aria-label="Send preset question">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M22 2 11 13"></path>
+            <path d="m22 2-7 20-4-9-9-4Z"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- Page 5: Journey to Shanghai Yangpu -->
   <section class="page-section" id="page-5">
     <div class="journey-overlay" id="shanghai-overlay">
       <div class="map-title">
-        <span class="eyebrow">Fourth Stop</span>
-        <span class="main">Yangpu, Shanghai</span>
+        <span class="eyebrow" data-i18n="Fourth Stop">Fourth Stop</span>
+        <span class="main" data-i18n="Yangpu, Shanghai">Yangpu, Shanghai</span>
         <span class="sub">31.27°N, 121.52°E</span>
       </div>
     </div>
   </section>
+
+  <div class="origin-detail place-dialog" id="shanghai-detail">
+    <div class="pixel-chat" aria-label="Shanghai Yangpu dialog">
+      <div class="pixel-chat-log" id="shanghai-chat-log"></div>
+      <div class="pixel-chat-composer">
+        <input class="pixel-chat-input" id="shanghai-chat-input" type="text" readonly aria-label="Preset question">
+        <button class="pixel-chat-send" id="shanghai-chat-send" type="button" aria-label="Send preset question">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M22 2 11 13"></path>
+            <path d="m22 2-7 20-4-9-9-4Z"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
 
   
 
@@ -824,12 +1182,32 @@
   <section class="page-section" id="page-6">
     <div class="journey-overlay" id="beijing-overlay">
       <div class="map-title">
-        <span class="eyebrow">Fifth Stop</span>
-        <span class="main">Tongzhou, Beijing</span>
+        <span class="eyebrow" data-i18n="Fifth Stop">Fifth Stop</span>
+        <span class="main" data-i18n="Tongzhou, Beijing">Tongzhou, Beijing</span>
         <span class="sub">39.90°N, 116.66°E</span>
       </div>
     </div>
   </section>
+
+  <div class="origin-detail place-dialog" id="beijing-detail">
+    <div class="pixel-chat" aria-label="Beijing Tongzhou dialog">
+      <div class="pixel-chat-log" id="beijing-chat-log"></div>
+      <div class="pixel-chat-composer">
+        <input class="pixel-chat-input" id="beijing-chat-input" type="text" readonly aria-label="Preset question">
+        <button class="pixel-chat-send" id="beijing-chat-send" type="button" aria-label="Send preset question">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M22 2 11 13"></path>
+            <path d="m22 2-7 20-4-9-9-4Z"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="language-switcher" aria-label="Language switcher">
+    <button class="language-button" id="lang-zh-button" type="button" data-lang="zh">简体中文</button>
+    <button class="language-button" id="lang-en-button" type="button" data-lang="en">English</button>
+  </div>
 
   <!-- Global Social Icons -->
   <div class="social-icons" id="social-icons">
@@ -859,6 +1237,90 @@
       const loaderText = loadingScreen.querySelector('.loader-text');
       let loadingProgress = 0;
       let dataLoaded = false;
+      let currentLang = 'zh';
+      const zhTranslations = {
+        'Initializing': '初始化中',
+        'Ready': '已就绪',
+        'AI Application Engineer': 'AI 应用工程师',
+        'About': '关于我',
+        'Blog': '博客',
+        'Projects': '项目',
+        'Drag to rotate': '拖拽旋转',
+        'First Stop': '第一站',
+        'Second Stop': '第二站',
+        'Third Stop': '第三站',
+        'Fourth Stop': '第四站',
+        'Fifth Stop': '第五站',
+        'Fuyang, Anhui': '安徽阜阳',
+        'Hefei, Anhui': '安徽合肥',
+        'Hangzhou, Zhejiang': '浙江杭州',
+        'Yangpu, Shanghai': '上海杨浦',
+        'Tongzhou, Beijing': '北京通州',
+        'YOU': '你',
+        'All preset questions have been sent.': '所有预置问题已发送。',
+        'Ask me about Fuyang. I will answer one question at a time.': '可以问我关于阜阳的事，我会一次回答一个问题。',
+        'Ask me about Hefei. I will answer one question at a time.': '可以问我关于合肥的事，我会一次回答一个问题。',
+        'Ask me about Hangzhou. I will answer one question at a time.': '可以问我关于杭州的事，我会一次回答一个问题。',
+        'Ask me about Yangpu. I will answer one question at a time.': '可以问我关于杨浦的事，我会一次回答一个问题。',
+        'Ask me about Tongzhou. I will answer one question at a time.': '可以问我关于通州的事，我会一次回答一个问题。',
+        'Where did you begin?': '你从哪里开始？',
+        'I was born in October 2002, in a county town of Fuyang, Anhui.': '我于 2002 年 10 月出生在安徽阜阳的一个县城。',
+        'Who raised you when you were young?': '小时候是谁照顾你？',
+        'Most of my childhood was spent under the care of my grandparents. They gave me steady companionship and taught me to take things seriously from an early age.': '我的童年大多在爷爷奶奶的照顾下度过。他们给了我稳定的陪伴，也让我从小养成了认真对待事情的习惯。',
+        'What kind of student were you as a child?': '小时候你是什么样的学生？',
+        'Since primary school, my grades were consistently strong. I did not really understand what goals meant back then; I simply felt that doing the work in front of me well was natural.': '从小学开始，我的成绩一直比较稳定。那时我还不太理解目标是什么，只是觉得把眼前的事情做好是一件很自然的事。',
+        'What happened later?': '后来发生了什么？',
+        'Later, I was admitted to the best high school in the county. That was the first time I truly realized that effort could take a person farther.': '后来，我考入了县里最好的高中。那是我第一次真正意识到，努力可以把一个人带到更远的地方。',
+        'What does this page mean?': '这一页对你意味着什么？',
+        'This is my starting point. It was not a big city, nor a dazzling background, but it shaped my earliest character: grounded, serious, and willing to believe in long-term effort.': '这是我的起点。它不是大城市，也不是耀眼的背景，但它塑造了我最早的性格：踏实、认真，并愿意相信长期努力的价值。',
+        'What does Hefei mean to you?': '合肥对你意味着什么？',
+        'Hefei is where I spent my university years. It became the place where I moved from a county-town starting point into a broader academic and technical world.': '合肥是我度过本科阶段的地方。它让我从县城起点走向更广阔的学术和技术世界。',
+        'How did you get there?': '你是怎么去到那里的？',
+        'I scored 634 in the Gaokao and went on to study at Hefei University of Technology.': '我高考取得了 634 分，随后进入合肥工业大学学习。',
+        'What did you study?': '你学的是什么专业？',
+        'At Hefei University of Technology, I majored in Intelligent Science and Technology, a field that sits closely between computer science and artificial intelligence.': '在合肥工业大学，我的专业是智能科学与技术，这是一个与计算机科学和人工智能紧密相关的方向。',
+        'How long did you live there?': '你在那里生活了多久？',
+        'I lived and studied in Hefei for four years. Those years gave me a stable environment to grow, explore, and build a more systematic understanding of technology.': '我在合肥生活和学习了四年。那几年给了我稳定成长、探索技术并建立系统认知的环境。',
+        'When did you study there?': '你什么时候在那里就读？',
+        'I began my undergraduate study in Hefei in 2020 and graduated in 2024.': '我于 2020 年在合肥开始本科阶段学习，并于 2024 年毕业。',
+        'What did you learn there?': '你在那里学到了什么？',
+        'I learned many courses related to computer science and artificial intelligence, building foundations that later shaped my interest in AI applications, workflows, and intelligent systems.': '我学习了许多计算机科学和人工智能相关课程，这些基础后来逐渐影响了我对 AI 应用、工作流和智能系统的兴趣。',
+        'Why did you choose Hangzhou?': '为什么选择杭州？',
+        'After finishing my undergraduate study, I chose to prepare for graduate school and continued my academic path in Hangzhou.': '本科毕业后，我选择考研，并在杭州继续我的学术道路。',
+        'How did you enter Zhejiang University?': '你是怎么进入浙江大学的？',
+        'In 2024, I scored 388 in the postgraduate entrance exam and was admitted to Zhejiang University.': '2024 年，我考研取得 388 分，并被浙江大学录取。',
+        'What program are you studying?': '你现在读什么专业？',
+        'I am studying Artificial Intelligence at the School of Software Technology, Zhejiang University.': '我在浙江大学软件学院就读人工智能专业。',
+        'What lab are you in?': '你在哪个实验室？',
+        'I joined Eagle Lab, where my work focuses on applied AI research.': '我加入了 Eagle Lab，主要从事应用型 AI 研究。',
+        'What do you research?': '你的研究方向是什么？',
+        'My research focuses on medical large language models and retrieval-augmented generation, exploring how LLM systems can better use domain knowledge.': '我的研究方向聚焦医学大模型和 RAG，探索 LLM 系统如何更好地利用领域知识。',
+        'When do you expect to graduate?': '你预计什么时候毕业？',
+        'I am expected to graduate from Zhejiang University in 2027.': '我预计 2027 年从浙江大学毕业。',
+        'What brought you to Yangpu?': '你为什么来到杨浦？',
+        'In 2025, I worked in Yangpu, Shanghai as a Large Model R&D Engineer at Bilibili.': '2025 年，我在上海杨浦的哔哩哔哩担任大模型研发工程师。',
+        'Which team did you join?': '你加入了哪个团队？',
+        'I joined the Artificial Intelligence Platform Department at Bilibili, working on large model application development.': '我加入了哔哩哔哩的人工智能平台部，从事大模型应用开发。',
+        'What project did you work on?': '你主要负责什么项目？',
+        'My main project was a digital product recommendation service designed to answer users\' questions and help with product selection.': '我主要负责数码推荐服务，用于回答用户问题并辅助用户进行产品选择。',
+        'How was the service implemented?': '这个服务是如何实现的？',
+        'The service was implemented as an intelligent Q&A agent based on retrieval-augmented generation, combining retrieval with large model reasoning.': '这个服务是一个基于 RAG 的智能问答 Agent，将检索能力与大模型推理结合起来。',
+        'What did this experience mean?': '这段经历对你意味着什么？',
+        'This experience helped me bring large language model and RAG ideas into a real product environment, where reliability, recommendation quality, and user experience all mattered.': '这段经历让我把大模型和 RAG 的想法带入真实产品环境，也让我更关注可靠性、推荐质量和用户体验。',
+        'What brought you to Tongzhou?': '你为什么来到通州？',
+        'In 2026, I worked in Tongzhou, Beijing as a Software Development Engineer at JD Logistics, part of JD Group.': '2026 年，我在北京通州的京东物流担任软件开发工程师，京东物流隶属于京东集团。',
+        'Which company did you join?': '你加入了哪家公司？',
+        'I joined JD Logistics under JD Group, working in a business environment closely connected to real logistics operations.': '我加入了京东集团旗下的京东物流，工作场景与真实物流业务紧密相关。',
+        'What was your main responsibility?': '你的主要职责是什么？',
+        'My main responsibility was developing an intelligent agent platform designed for logistics scenarios.': '我的主要职责是开发面向物流场景的智能体平台。',
+        'What kind of scenarios did it serve?': '它服务于哪些场景？',
+        'The platform was built for logistics workflows, where agents need to support operational tasks, business processes, and scenario-specific automation.': '这个平台面向物流工作流，需要让 Agent 支持运营任务、业务流程和场景化自动化。',
+        'What did this work mean for you?': '这份工作对你意味着什么？',
+        'This work helped me apply intelligent agent development to large-scale logistics scenarios, connecting software engineering with practical AI system design.': '这份工作让我把智能体开发应用到大规模物流场景中，将软件工程能力与实际 AI 系统设计连接起来。'
+      };
+
+      const tr = (text) => currentLang === 'zh' ? (zhTranslations[text] || text) : text;
+      const canvasFont = (weight, sizePx) => `${weight} ${sizePx}px "MapleMono"`;
 
       function updateLoadingBar(progress) {
         loadingProgress = progress;
@@ -868,7 +1330,7 @@
       function hideLoadingScreen() {
         if (!loadingScreen) return;
         updateLoadingBar(100);
-        if (loaderText) loaderText.textContent = 'Ready';
+        if (loaderText) loaderText.textContent = tr('Ready');
         setTimeout(() => {
           loadingScreen.classList.add('fade-out');
           loadingScreen.addEventListener('transitionend', () => {
@@ -894,16 +1356,33 @@
       const shanghaIOverlay = document.getElementById('shanghai-overlay');
       const beijingOverlay = document.getElementById('beijing-overlay');
       const originDetail = document.getElementById('origin-detail');
-      const originDetailQuestion = document.getElementById('origin-detail-question');
-      const originDetailAnswer = document.getElementById('origin-detail-answer');
+      const fuyangChatLog = document.getElementById('fuyang-chat-log');
+      const fuyangChatInput = document.getElementById('fuyang-chat-input');
+      const fuyangChatSend = document.getElementById('fuyang-chat-send');
       const hefeiDetail = document.getElementById('hefei-detail');
-      const hefeiDetailQuestion = document.getElementById('hefei-detail-question');
-      const hefeiDetailAnswer = document.getElementById('hefei-detail-answer');
+      const hefeiChatLog = document.getElementById('hefei-chat-log');
+      const hefeiChatInput = document.getElementById('hefei-chat-input');
+      const hefeiChatSend = document.getElementById('hefei-chat-send');
+      const hangzhouDetail = document.getElementById('hangzhou-detail');
+      const hangzhouChatLog = document.getElementById('hangzhou-chat-log');
+      const hangzhouChatInput = document.getElementById('hangzhou-chat-input');
+      const hangzhouChatSend = document.getElementById('hangzhou-chat-send');
+      const shanghaiDetail = document.getElementById('shanghai-detail');
+      const shanghaiChatLog = document.getElementById('shanghai-chat-log');
+      const shanghaiChatInput = document.getElementById('shanghai-chat-input');
+      const shanghaiChatSend = document.getElementById('shanghai-chat-send');
+      const beijingDetail = document.getElementById('beijing-detail');
+      const beijingChatLog = document.getElementById('beijing-chat-log');
+      const beijingChatInput = document.getElementById('beijing-chat-input');
+      const beijingChatSend = document.getElementById('beijing-chat-send');
       
 
       const pageUpButton = document.getElementById('page-up-button');
       const pageDownButton = document.getElementById('page-down-button');
       const pageNavLabel = document.getElementById('page-nav-label');
+      const aboutActionButton = document.getElementById('about-action-button');
+      const langZhButton = document.getElementById('lang-zh-button');
+      const langEnButton = document.getElementById('lang-en-button');
 
       let width, height;
 
@@ -959,9 +1438,11 @@
       let lastFrameTime = performance.now();
       const PROGRESS_DAMPING = 3.8;
       const JOURNEY_PROGRESS_DAMPING = 0.95;
+      const RETURN_GLOBE_DAMPING = 1.85;
       let transitionDirection = 0;
       let travelFromPage = 0;
       let travelToPage = 0;
+      let isReturningToGlobe = false;
 
       // Easing for animation curve
       const easeInOutCubic = (t) => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
@@ -1026,6 +1507,10 @@
 
       function isSameCity(a, b) {
         return a && b && Math.abs(a.lat - b.lat) < 0.01 && Math.abs(a.lon - b.lon) < 0.01;
+      }
+
+      function getCityLabel(city) {
+        return currentLang === 'zh' ? city.name : city.enName;
       }
 
       // Starfield
@@ -1095,8 +1580,8 @@
 
       function onPointerDown(e) {
         if (progress > 0.05) return; // disable drag on map page
-        // Don't start drag if clicking on interactive elements (tech-tag links, social icons, nav buttons)
-        if (e.target.closest('.social-icon, .page-nav-button')) return;
+        // Don't start drag if clicking on interactive UI.
+        if (e.target.closest('.social-icon, .page-nav-button, .place-dialog, .home-action-button')) return;
         isDragging = true;
         const p = getEventPoint(e);
         lastPointerX = p.x;
@@ -1164,6 +1649,10 @@
           // Debounce: ignore rapid clicks
           if (now - npcLastClickTime < 400) return;
           npcLastClickTime = now;
+
+          if (currentPage >= 1 && currentPage <= 5) {
+            return;
+          }
 
           // Advance dialog
           const messages = getActiveDialogMessages();
@@ -1247,38 +1736,300 @@
           detailA: 'I lived and studied in Hefei for four years. Those years gave me a stable environment to grow, explore, and build a more systematic understanding of technology.'
         },
         {
+          q: 'When did you study there?',
+          bubbleA: 'From 2020 to 2024.',
+          detailA: 'I began my undergraduate study in Hefei in 2020 and graduated in 2024.'
+        },
+        {
           q: 'What did you learn there?',
           bubbleA: 'Computing and AI foundations.',
           detailA: 'I learned many courses related to computer science and artificial intelligence, building foundations that later shaped my interest in AI applications, workflows, and intelligent systems.'
         }
       ];
 
+      const hangzhouDialogMessages = [
+        {
+          q: 'Why did you choose Hangzhou?',
+          bubbleA: 'For graduate study.',
+          detailA: 'After finishing my undergraduate study, I chose to prepare for graduate school and continued my academic path in Hangzhou.'
+        },
+        {
+          q: 'How did you enter Zhejiang University?',
+          bubbleA: 'With a postgraduate entrance score of 388.',
+          detailA: 'In 2024, I scored 388 in the postgraduate entrance exam and was admitted to Zhejiang University.'
+        },
+        {
+          q: 'What program are you studying?',
+          bubbleA: 'Artificial Intelligence.',
+          detailA: 'I am studying Artificial Intelligence at the School of Software Technology, Zhejiang University.'
+        },
+        {
+          q: 'What lab are you in?',
+          bubbleA: 'Eagle Lab.',
+          detailA: 'I joined Eagle Lab, where my work focuses on applied AI research.'
+        },
+        {
+          q: 'What do you research?',
+          bubbleA: 'Medical LLMs and RAG.',
+          detailA: 'My research focuses on medical large language models and retrieval-augmented generation, exploring how LLM systems can better use domain knowledge.'
+        },
+        {
+          q: 'When do you expect to graduate?',
+          bubbleA: 'In 2027.',
+          detailA: 'I am expected to graduate from Zhejiang University in 2027.'
+        }
+      ];
+
+      const shanghaiDialogMessages = [
+        {
+          q: 'What brought you to Yangpu?',
+          bubbleA: 'An AI engineering role.',
+          detailA: 'In 2025, I worked in Yangpu, Shanghai as a Large Model R&D Engineer at Bilibili.'
+        },
+        {
+          q: 'Which team did you join?',
+          bubbleA: 'The AI Platform Department.',
+          detailA: 'I joined the Artificial Intelligence Platform Department at Bilibili, working on large model application development.'
+        },
+        {
+          q: 'What project did you work on?',
+          bubbleA: 'A digital product recommendation service.',
+          detailA: 'My main project was a digital product recommendation service designed to answer users\' questions and help with product selection.'
+        },
+        {
+          q: 'How was the service implemented?',
+          bubbleA: 'As a RAG-based agent.',
+          detailA: 'The service was implemented as an intelligent Q&A agent based on retrieval-augmented generation, combining retrieval with large model reasoning.'
+        },
+        {
+          q: 'What did this experience mean?',
+          bubbleA: 'It connected research with production.',
+          detailA: 'This experience helped me bring large language model and RAG ideas into a real product environment, where reliability, recommendation quality, and user experience all mattered.'
+        }
+      ];
+
+      const beijingDialogMessages = [
+        {
+          q: 'What brought you to Tongzhou?',
+          bubbleA: 'A software engineering role.',
+          detailA: 'In 2026, I worked in Tongzhou, Beijing as a Software Development Engineer at JD Logistics, part of JD Group.'
+        },
+        {
+          q: 'Which company did you join?',
+          bubbleA: 'JD Logistics.',
+          detailA: 'I joined JD Logistics under JD Group, working in a business environment closely connected to real logistics operations.'
+        },
+        {
+          q: 'What was your main responsibility?',
+          bubbleA: 'An agent platform for logistics.',
+          detailA: 'My main responsibility was developing an intelligent agent platform designed for logistics scenarios.'
+        },
+        {
+          q: 'What kind of scenarios did it serve?',
+          bubbleA: 'Logistics workflows.',
+          detailA: 'The platform was built for logistics workflows, where agents need to support operational tasks, business processes, and scenario-specific automation.'
+        },
+        {
+          q: 'What did this work mean for you?',
+          bubbleA: 'It expanded AI into operations.',
+          detailA: 'This work helped me apply intelligent agent development to large-scale logistics scenarios, connecting software engineering with practical AI system design.'
+        }
+      ];
+
       function getActiveDialogMessages() {
+        if (visualPage === 5) return beijingDialogMessages;
+        if (visualPage === 4) return shanghaiDialogMessages;
+        if (visualPage === 3) return hangzhouDialogMessages;
         return visualPage === 2 ? hefeiDialogMessages : fuyangDialogMessages;
       }
 
-      function setDetailContent(detailEl, questionEl, answerEl, messages, isActive) {
-        if (!detailEl || !questionEl || !answerEl) return;
-        if (isActive && npcDialogIndex >= 0 && npcDialogIndex < messages.length) {
-          const dialog = messages[npcDialogIndex];
-          questionEl.textContent = `Q: ${dialog.q}`;
-          answerEl.textContent = dialog.detailA;
-          detailEl.classList.add('visible');
+      function createPlaceChatRow(message) {
+        const row = document.createElement('div');
+        row.className = `pixel-chat-row ${message.role}`;
+
+        const avatar = document.createElement('div');
+        avatar.className = `pixel-avatar ${message.role}`;
+        if (message.role === 'user') avatar.textContent = tr('YOU');
+
+        const bubble = document.createElement('div');
+        bubble.className = 'pixel-message';
+        bubble.textContent = tr(message.text);
+
+        if (message.role === 'user') {
+          row.appendChild(bubble);
+          row.appendChild(avatar);
         } else {
-          questionEl.textContent = 'Click the character to ask about this place.';
-          answerEl.textContent = '';
-          detailEl.classList.remove('visible');
+          row.appendChild(avatar);
+          row.appendChild(bubble);
+        }
+
+        return row;
+      }
+
+      const placeChats = {
+        fuyang: {
+          page: 1,
+          detail: originDetail,
+          log: fuyangChatLog,
+          input: fuyangChatInput,
+          send: fuyangChatSend,
+          messages: fuyangDialogMessages,
+          chatMessages: [],
+          nextQuestionIndex: 0,
+          intro: 'Ask me about Fuyang. I will answer one question at a time.'
+        },
+        hefei: {
+          page: 2,
+          detail: hefeiDetail,
+          log: hefeiChatLog,
+          input: hefeiChatInput,
+          send: hefeiChatSend,
+          messages: hefeiDialogMessages,
+          chatMessages: [],
+          nextQuestionIndex: 0,
+          intro: 'Ask me about Hefei. I will answer one question at a time.'
+        },
+        hangzhou: {
+          page: 3,
+          detail: hangzhouDetail,
+          log: hangzhouChatLog,
+          input: hangzhouChatInput,
+          send: hangzhouChatSend,
+          messages: hangzhouDialogMessages,
+          chatMessages: [],
+          nextQuestionIndex: 0,
+          intro: 'Ask me about Hangzhou. I will answer one question at a time.'
+        },
+        shanghai: {
+          page: 4,
+          detail: shanghaiDetail,
+          log: shanghaiChatLog,
+          input: shanghaiChatInput,
+          send: shanghaiChatSend,
+          messages: shanghaiDialogMessages,
+          chatMessages: [],
+          nextQuestionIndex: 0,
+          intro: 'Ask me about Yangpu. I will answer one question at a time.'
+        },
+        beijing: {
+          page: 5,
+          detail: beijingDetail,
+          log: beijingChatLog,
+          input: beijingChatInput,
+          send: beijingChatSend,
+          messages: beijingDialogMessages,
+          chatMessages: [],
+          nextQuestionIndex: 0,
+          intro: 'Ask me about Tongzhou. I will answer one question at a time.'
+        }
+      };
+
+      function renderPlaceChat(chat) {
+        if (!chat.detail || !chat.log || !chat.input || !chat.send) return;
+        const isActivePage = currentPage === chat.page;
+        chat.detail.classList.toggle('visible', isActivePage);
+        chat.detail.style.zIndex = isActivePage ? '60' : '0';
+        if (!isActivePage) return;
+
+        chat.log.replaceChildren();
+        if (chat.chatMessages.length === 0) {
+          chat.chatMessages.push({ role: 'npc', text: chat.intro });
+        }
+        for (const message of chat.chatMessages) {
+          chat.log.appendChild(createPlaceChatRow(message));
+        }
+
+        const nextDialog = chat.messages[chat.nextQuestionIndex];
+        chat.input.value = nextDialog ? tr(nextDialog.q) : tr('All preset questions have been sent.');
+        chat.input.disabled = !nextDialog;
+        chat.send.classList.toggle('is-disabled', !nextDialog);
+        chat.send.setAttribute('aria-disabled', nextDialog ? 'false' : 'true');
+        chat.log.scrollTop = chat.log.scrollHeight;
+      }
+
+      function renderPlaceChats() {
+        for (const chat of Object.values(placeChats)) renderPlaceChat(chat);
+      }
+
+      function sendPlaceQuestion(chat) {
+        const dialog = chat.messages[chat.nextQuestionIndex];
+        if (!dialog) return;
+        chat.chatMessages.push({ role: 'user', text: dialog.q });
+        chat.chatMessages.push({ role: 'npc', text: dialog.detailA });
+        npcDialogIndex = chat.nextQuestionIndex;
+        chat.nextQuestionIndex++;
+        renderPlaceChat(chat);
+      }
+
+      function resetPlaceChat(chat) {
+        chat.chatMessages = [];
+        chat.nextQuestionIndex = 0;
+        npcDialogIndex = -1;
+        npcDialogAlpha = 0;
+        renderPlaceChat(chat);
+      }
+
+      function resetPlaceChatForPage(page) {
+        for (const chat of Object.values(placeChats)) {
+          if (chat.page === page) resetPlaceChat(chat);
         }
       }
 
       function updatePlaceDetail() {
-        setDetailContent(originDetail, originDetailQuestion, originDetailAnswer, fuyangDialogMessages, visualPage === 1);
-        setDetailContent(hefeiDetail, hefeiDetailQuestion, hefeiDetailAnswer, hefeiDialogMessages, visualPage === 2);
+        renderPlaceChats();
       }
 
       function updateOriginDetail() {
         updatePlaceDetail();
       }
+
+      function updatePageLabel() {
+        if (!pageNavLabel) return;
+        pageNavLabel.textContent = currentLang === 'zh'
+          ? `第 ${currentPage + 1} 页`
+          : 'Page ' + (currentPage + 1);
+      }
+
+      function applyLanguage() {
+        document.documentElement.lang = currentLang === 'zh' ? 'zh-CN' : 'en';
+        document.documentElement.dataset.lang = currentLang;
+        for (const el of document.querySelectorAll('[data-i18n]')) {
+          el.textContent = tr(el.dataset.i18n);
+        }
+        if (loaderText && loadingProgress < 100) loaderText.textContent = tr('Initializing');
+        if (langZhButton) langZhButton.classList.toggle('active', currentLang === 'zh');
+        if (langEnButton) langEnButton.classList.toggle('active', currentLang === 'en');
+        updatePageLabel();
+        renderPlaceChats();
+      }
+
+      function setLanguage(lang) {
+        currentLang = lang === 'en' ? 'en' : 'zh';
+        applyLanguage();
+      }
+
+      let lastPlaceSendEventTime = 0;
+      document.addEventListener('pointerdown', (e) => {
+        const sendButton = e.target.closest('.pixel-chat-send');
+        if (!sendButton) return;
+        const chat = Object.values(placeChats).find((item) => item.send === sendButton);
+        if (!chat) return;
+        if (currentPage !== chat.page) return;
+        e.preventDefault();
+        e.stopPropagation();
+        const now = performance.now();
+        if (now - lastPlaceSendEventTime < 250) return;
+        lastPlaceSendEventTime = now;
+        sendPlaceQuestion(chat);
+      }, true);
+
+      document.addEventListener('click', (e) => {
+        const sendButton = e.target.closest('.pixel-chat-send');
+        if (sendButton) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+      }, true);
 
       function updatePageUI() {
         const isGlobe = visualPage === 0;
@@ -1310,7 +2061,14 @@
 
           canvas.style.cursor = 'pointer';
 
-          if (transitionDirection < 0 && currentPage === 0) {
+          if (isReturningToGlobe) {
+            mapOverlay.classList.remove('exiting');
+            mapOverlay.classList.remove('visible');
+            if (journeyOverlay) journeyOverlay.classList.remove('visible');
+            if (hangzhouOverlay) hangzhouOverlay.classList.remove('visible');
+            if (shanghaIOverlay) shanghaIOverlay.classList.remove('visible');
+            if (beijingOverlay) beijingOverlay.classList.remove('visible');
+          } else if (transitionDirection < 0 && currentPage === 0) {
             mapOverlay.classList.add('exiting');
             mapOverlay.classList.remove('visible');
           } else {
@@ -1334,50 +2092,70 @@
         }
 
         if (pageUpButton) pageUpButton.disabled = currentPage === 0;
-        if (pageDownButton) pageDownButton.disabled = currentPage === TOTAL_PAGES - 1;
-        if (pageNavLabel) pageNavLabel.textContent = 'Page ' + (currentPage + 1);
+        if (pageDownButton) pageDownButton.disabled = false;
+        updatePageLabel();
       }
 
-      function goToPage(page) {
+      function goToPage(page, options = {}) {
         const nextPage = clamp(page, 0, TOTAL_PAGES - 1);
         if (nextPage === currentPage) return;
         travelFromPage = currentPage;
         travelToPage = nextPage;
         transitionDirection = nextPage > currentPage ? 1 : -1;
+        isReturningToGlobe = options.returnToGlobe === true;
         currentPage = nextPage;
         targetProgress = pageToProgress(currentPage);
         npcDialogIndex = -1;
         npcDialogAlpha = 0;
+        resetPlaceChatForPage(currentPage);
         if (transitionDirection > 0) visualPage = currentPage;
         updatePageUI();
       }
 
+      function goToNextPage() {
+        if (currentPage === TOTAL_PAGES - 1) {
+          goToPage(0, { returnToGlobe: true });
+        } else {
+          goToPage(currentPage + 1);
+        }
+      }
+
       if (pageUpButton) pageUpButton.addEventListener('click', () => goToPage(currentPage - 1));
-      if (pageDownButton) pageDownButton.addEventListener('click', () => goToPage(currentPage + 1));
+      if (pageDownButton) pageDownButton.addEventListener('click', goToNextPage);
+      if (aboutActionButton) {
+        let lastAboutActionTime = 0;
+        const handleAboutAction = (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          const now = performance.now();
+          if (now - lastAboutActionTime < 300) return;
+          lastAboutActionTime = now;
+          goToPage(1);
+        };
+        aboutActionButton.addEventListener('click', handleAboutAction);
+
+        document.addEventListener('pointerdown', (e) => {
+          if (currentPage !== 0) return;
+          const rect = aboutActionButton.getBoundingClientRect();
+          const isInside = e.clientX >= rect.left && e.clientX <= rect.right &&
+            e.clientY >= rect.top && e.clientY <= rect.bottom;
+          if (!isInside) return;
+          handleAboutAction(e);
+        }, true);
+      }
+      if (langZhButton) langZhButton.addEventListener('click', () => setLanguage('zh'));
+      if (langEnButton) langEnButton.addEventListener('click', () => setLanguage('en'));
       window.addEventListener('keydown', (e) => {
         if (e.key === 'ArrowDown' || e.key === 'PageDown' || e.key === ' ') {
           e.preventDefault();
-          goToPage(currentPage + 1);
+          goToNextPage();
         } else if (e.key === 'ArrowUp' || e.key === 'PageUp') {
           e.preventDefault();
           goToPage(currentPage - 1);
         }
       });
 
-      // Scroll wheel page navigation with debounce
-      let wheelCooldown = false;
-      window.addEventListener('wheel', (e) => {
-        if (wheelCooldown) return;
-        if (Math.abs(e.deltaY) < 30) return; // ignore small scrolls
-        wheelCooldown = true;
-        if (e.deltaY > 0) {
-          goToPage(currentPage + 1);
-        } else {
-          goToPage(currentPage - 1);
-        }
-        setTimeout(() => { wheelCooldown = false; }, 1200);
-      }, { passive: true });
-
+      applyLanguage();
       updatePageUI();
 
       // ===== Auto-calculate age =====
@@ -2017,7 +2795,6 @@
           // Draw castle icon
           drawCastleIcon(px, py + bob, ps, vis);
 
-          // City name label — removed
         }
       }
 
@@ -2066,13 +2843,13 @@
             const labelY = ey - 8;
             const align = dx >= 0 ? 'left' : 'right';
             const tx = dx >= 0 ? ex - tailLen + labelPadX : ex - tailLen - labelPadX;
-            ctx.font = '600 16px "FreePixel", monospace';
+            ctx.font = canvasFont(600, 16);
             ctx.textAlign = align;
             ctx.textBaseline = 'alphabetic';
             ctx.shadowColor = 'rgba(0, 0, 0, 0.85)';
             ctx.shadowBlur = 8;
             ctx.fillStyle = `rgba(255, 240, 210, ${(0.95 * vis).toFixed(3)})`;
-            ctx.fillText(city.enName, tx, labelY);
+            ctx.fillText(getCityLabel(city), tx, labelY);
             ctx.shadowBlur = 0;
           }
 
@@ -2213,7 +2990,7 @@
           ctx.stroke();
         }
 
-        // City dots and labels
+        // City dots
         const travelerCity = getTravelerCity();
         for (const point of points) {
           const cityAlpha = alpha * 1;
@@ -2225,17 +3002,13 @@
           ctx.fillStyle = `rgba(255, 240, 205, ${(cityAlpha * (isActiveCity ? 1 : 0.5)).toFixed(3)})`;
           ctx.fill();
           ctx.shadowBlur = 0;
-          ctx.font = '600 12px "FreePixel", monospace';
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'bottom';
-          ctx.fillStyle = `rgba(255, 232, 190, ${(0.85 * cityAlpha).toFixed(3)})`;
-          ctx.fillText(point.city.enName, point.x, point.y - 10);
         }
 
         ctx.restore();
       }
 
       function drawJourneyRoute(ctxRef) {
+        if (isReturningToGlobe) return;
         if (progress < 0.92) return;
         const routeProgress = getJourneyProgress();
         const segmentStart = getJourneySegmentStart();
@@ -2275,6 +3048,7 @@
 
       // Draw the current traveler city. Fades in with progress.
       function drawFocusCity(ctxRef) {
+        if (isReturningToGlobe) return;
         const t = progress;
         if (t < 0.36) return;
         const appear = smoothRange(0.36, 0.82, t);
@@ -2324,6 +3098,7 @@
 
       // Draw animated pixel NPC sprite at Fuyang on page 2
       function drawHighlightCityIcons(ctxRef) {
+        if (isReturningToGlobe) return;
         const t = progress;
         if (t < 0.36) return;
         const appear = smoothRange(0.36, 0.82, t);
@@ -2405,28 +3180,17 @@
         // Restore smoothing
         ctx.imageSmoothingEnabled = prevSmoothing;
 
-        // Name label below NPC
-        ctx.shadowColor = 'rgba(0, 0, 0, 0.9)';
-        ctx.shadowBlur = 6;
-        ctx.font = '600 13px "FreePixel", monospace';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'top';
-        ctx.fillStyle = 'rgba(255, 240, 210, 0.9)';
-        const activeRouteCities = getActiveRouteCities();
-        const labelCity = routeProgress > 0.92 ? activeRouteCities[1] : activeRouteCities[0];
-        let cityRegionLabel = ', Anhui';
-        if (labelCity === hangzhouCity) cityRegionLabel = ', Zhejiang';
-        if (labelCity === shanghaiYangpuCity) cityRegionLabel = ', Shanghai';
-        if (labelCity === beijingTongzhouCity) cityRegionLabel = ', Beijing';
-        ctx.fillText(labelCity.enName + cityRegionLabel, px, py +4 + bobY);
-        ctx.shadowBlur = 0;
-
         if (visualPage === 3 || visualPage === 4 || visualPage === 5) {
           ctx.restore();
           return;
         }
 
         if (routeActive) {
+          ctx.restore();
+          return;
+        }
+
+        if (visualPage >= 1 && visualPage <= 5) {
           ctx.restore();
           return;
         }
@@ -2448,10 +3212,10 @@
 
         if (npcDialogIndex >= 0 && npcDialogIndex < activeDialogMessages.length) {
           const dialog = activeDialogMessages[npcDialogIndex];
-          ctx.font = `600 ${questionFontSize}px "FreePixel", monospace`;
+          ctx.font = canvasFont(600, questionFontSize);
           questionLines = wrapCanvasText(`Q: ${dialog.q}`, textMaxW);
           const widestQuestion = questionLines.reduce((max, line) => Math.max(max, ctx.measureText(line).width), 0);
-          ctx.font = `600 ${answerFontSize}px "FreePixel", monospace`;
+          ctx.font = canvasFont(600, answerFontSize);
           answerLines = wrapCanvasText(`A: ${dialog.bubbleA}`, textMaxW);
           const widestAnswer = answerLines.reduce((max, line) => Math.max(max, ctx.measureText(line).width), 0);
           bubbleW = Math.min(maxBubbleW, Math.max(minBubbleW, widestQuestion, widestAnswer) + paddingX * 2);
@@ -2514,14 +3278,14 @@
           ctx.textBaseline = 'middle';
           ctx.shadowColor = 'rgba(0, 0, 0, 0.85)';
           ctx.shadowBlur = 4;
-          ctx.font = `600 ${questionFontSize}px "FreePixel", monospace`;
+          ctx.font = canvasFont(600, questionFontSize);
           ctx.fillStyle = `rgba(255, 224, 160, ${textAlpha.toFixed(3)})`;
           for (const line of questionLines) {
             ctx.fillText(line, bubbleX + paddingX, textY);
             textY += lineHeight;
           }
           textY += 7;
-          ctx.font = `600 ${answerFontSize}px "FreePixel", monospace`;
+          ctx.font = canvasFont(600, answerFontSize);
           ctx.fillStyle = `rgba(255, 240, 210, ${(0.88 * textAlpha).toFixed(3)})`;
           for (const line of answerLines) {
             ctx.fillText(line, bubbleX + paddingX, textY);
@@ -2604,7 +3368,13 @@
 
         let mapCx = baseFlatCx;
         let mapCy = baseFlatCy;
-        if (progress > 1) {
+        if (isReturningToGlobe) {
+          const t = clamp(progress, 0, 1);
+          const beijingPoint = getBaseFlatPoint(beijingTongzhouCity, mapScale, baseFlatCx, baseFlatCy);
+          const follow = transitionEase();
+          mapCx += (baseFlatCx - beijingPoint.x) * follow * t;
+          mapCy += (baseFlatCy - beijingPoint.y) * follow * t;
+        } else if (progress > 1) {
           const routeProgress = getJourneyProgress();
           const traveler = getBaseRoutePoint(mapScale, baseFlatCx, baseFlatCy, routeProgress);
           const follow = smoothRange(1.0, 1.12, progress);
@@ -2621,8 +3391,10 @@
         const dt = Math.min(48, now - lastFrameTime) / 1000;
         lastFrameTime = now;
 
-        // Frame-rate independent damping toward the scroll-driven target.
-        const activeDamping = (currentPage >= 2 || progress > 1.001) ? JOURNEY_PROGRESS_DAMPING : PROGRESS_DAMPING;
+        // Frame-rate independent damping toward the current page target.
+        const activeDamping = isReturningToGlobe
+          ? RETURN_GLOBE_DAMPING
+          : (currentPage >= 2 || progress > 1.001) ? JOURNEY_PROGRESS_DAMPING : PROGRESS_DAMPING;
         const progressBlend = 1 - Math.exp(-activeDamping * dt);
         progress += (targetProgress - progress) * progressBlend;
         if (Math.abs(progress - targetProgress) < 0.002) progress = targetProgress;
@@ -2660,7 +3432,15 @@
             updatePageUI();
           }
        }
-        if (progress === targetProgress) transitionDirection = 0;
+        if (progress === targetProgress) {
+          transitionDirection = 0;
+          isReturningToGlobe = false;
+        }
+
+        const actualProgress = progress;
+        if (isReturningToGlobe) {
+          progress = clamp(actualProgress / Math.max(1, travelFromPage || 1), 0, 1);
+        }
 
         ctx.clearRect(0, 0, width, height);
 
@@ -2747,6 +3527,7 @@
         }
         tilt += (lerp(0.35, 0.05, flatten) - tilt) * lerp(0.025, 0.085, flatten);
 
+        progress = actualProgress;
         requestAnimationFrame(draw);
       }
 
