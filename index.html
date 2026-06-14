@@ -312,7 +312,8 @@
       transform: translateY(0);
     }
 
-    .map-overlay .map-title {
+    .map-overlay .map-title,
+    .journey-overlay .map-title {
       position: absolute;
       top: clamp(5.5rem, 15vh, 9rem);
       left: 0;
@@ -320,7 +321,8 @@
       font-family: 'FreePixel', monospace;
     }
 
-    .map-overlay .map-title .eyebrow {
+    .map-overlay .map-title .eyebrow,
+    .journey-overlay .map-title .eyebrow {
       display: block;
       font-size: 1.00rem;
       font-weight: 400;
@@ -330,7 +332,8 @@
       text-shadow: 0 2px 14px rgba(0, 0, 0, 0.7);
     }
 
-    .map-overlay .map-title .main {
+    .map-overlay .map-title .main,
+    .journey-overlay .map-title .main {
       display: block;
       margin-top: 1.25rem;
       font-size: clamp(1.8rem, 3.8vw, 3.4rem);
@@ -341,7 +344,8 @@
       text-shadow: 0 2px 18px rgba(0, 0, 0, 0.55);
     }
 
-    .map-overlay .map-title .sub {
+    .map-overlay .map-title .sub,
+    .journey-overlay .map-title .sub {
       display: block;
       margin: 1.25rem 0 0 0;
       font-size: 1.00rem;
@@ -350,6 +354,50 @@
       line-height: 1.9;
       color: rgba(239, 236, 228, 0.8);
       text-shadow: 0 2px 14px rgba(0, 0, 0, 0.7);
+    }
+
+    .origin-detail {
+      max-width: min(440px, 36vw);
+      margin-top: 1.45rem;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+
+    .origin-detail.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .origin-detail .question {
+      display: block;
+      font-size: 0.82rem;
+      letter-spacing: 0.12em;
+      line-height: 1.45;
+      color: rgba(255, 224, 160, 0.9);
+    }
+
+    .origin-detail .answer {
+      margin-top: 0.55rem;
+      font-size: 0.82rem;
+      letter-spacing: 0.055em;
+      line-height: 1.65;
+      color: rgba(239, 236, 228, 0.75);
+    }
+
+    .journey-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 11;
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(16px);
+      transition: opacity 0.65s ease 0.1s, transform 0.75s ease 0.1s;
+    }
+
+    .journey-overlay.visible {
+      opacity: 1;
+      transform: translateY(0);
     }
 
     /* Responsive */
@@ -366,9 +414,25 @@
         font-size: 0.75rem;
       }
 
-      .map-overlay .map-title {
+      .map-overlay .map-title,
+      .journey-overlay .map-title {
         left: 0;
         padding-left: 1.5rem;
+      }
+
+      .origin-detail {
+        max-width: min(360px, 72vw);
+        margin-top: 1rem;
+      }
+
+      .origin-detail .question,
+      .origin-detail .answer {
+        font-size: 0.64rem;
+        line-height: 1.38;
+      }
+
+      .origin-detail .answer {
+        margin-top: 0.36rem;
       }
 
     }
@@ -705,15 +769,67 @@
   <section class="page-section" id="page-2">
     <div class="map-overlay" id="map-overlay">
       <div class="map-title">
-        <span class="eyebrow">First Location</span>
+        <span class="eyebrow">First Stop</span>
         <span class="main">Fuyang, Anhui</span>
         <span class="sub">32.89°N, 115.81°E</span>
+        <div class="origin-detail" id="origin-detail">
+          <span class="question" id="origin-detail-question">Click the character to ask about this place.</span>
+          <p class="answer" id="origin-detail-answer"></p>
+        </div>
       </div>
       <!-- profile-card removed -->
     </div>
   </section>
 
+  <!-- Page 3: Journey to Hefei -->
+  <section class="page-section" id="page-3">
+    <div class="journey-overlay" id="journey-overlay">
+      <div class="map-title">
+        <span class="eyebrow">Second Stop</span>
+        <span class="main">Hefei, Anhui</span>
+        <span class="sub">31.82°N, 117.25°E</span>
+        <div class="origin-detail" id="hefei-detail">
+          <span class="question" id="hefei-detail-question">Click the character to ask about this place.</span>
+          <p class="answer" id="hefei-detail-answer"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Page 4: Journey to Hangzhou -->
+  <section class="page-section" id="page-4">
+    <div class="journey-overlay" id="hangzhou-overlay">
+      <div class="map-title">
+        <span class="eyebrow">Third Stop</span>
+        <span class="main">Hangzhou, Zhejiang</span>
+        <span class="sub">30.27°N, 120.15°E</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Page 5: Journey to Shanghai Yangpu -->
+  <section class="page-section" id="page-5">
+    <div class="journey-overlay" id="shanghai-overlay">
+      <div class="map-title">
+        <span class="eyebrow">Fourth Stop</span>
+        <span class="main">Yangpu, Shanghai</span>
+        <span class="sub">31.27°N, 121.52°E</span>
+      </div>
+    </div>
+  </section>
+
   
+
+  <!-- Page 6: Journey to Beijing Tongzhou -->
+  <section class="page-section" id="page-6">
+    <div class="journey-overlay" id="beijing-overlay">
+      <div class="map-title">
+        <span class="eyebrow">Fifth Stop</span>
+        <span class="main">Tongzhou, Beijing</span>
+        <span class="sub">39.90°N, 116.66°E</span>
+      </div>
+    </div>
+  </section>
 
   <!-- Global Social Icons -->
   <div class="social-icons" id="social-icons">
@@ -773,6 +889,16 @@
       const dragHintEl = document.getElementById('drag-hint');
       const contentOverlay = document.getElementById('content-overlay');
       const mapOverlay = document.getElementById('map-overlay');
+      const journeyOverlay = document.getElementById('journey-overlay');
+      const hangzhouOverlay = document.getElementById('hangzhou-overlay');
+      const shanghaIOverlay = document.getElementById('shanghai-overlay');
+      const beijingOverlay = document.getElementById('beijing-overlay');
+      const originDetail = document.getElementById('origin-detail');
+      const originDetailQuestion = document.getElementById('origin-detail-question');
+      const originDetailAnswer = document.getElementById('origin-detail-answer');
+      const hefeiDetail = document.getElementById('hefei-detail');
+      const hefeiDetailQuestion = document.getElementById('hefei-detail-question');
+      const hefeiDetailAnswer = document.getElementById('hefei-detail-answer');
       
 
       const pageUpButton = document.getElementById('page-up-button');
@@ -815,17 +941,27 @@
       let chinaOutlines = [];
       let provinceOutlines = [];
       let anhuiOutlines = [];
+      let zhejiangOutlines = [];
+      let shanghaiOutlines = [];
       let highlightedCityProvinceOutlines = [];
       let cityOutlines = [];
       let fuyangCityOutlines = [];
+      let hefeiCityOutlines = [];
+      let hangzhouCityOutlines = [];
+      let shanghaiYangpuOutlines = [];
+      let beijingOutlines = [];
+      let tongzhouOutlines = [];
 
       // ===== Page transition state =====
-      // progress: 0 = full globe (page 1), 1 = flat China map (page 2)
+      // progress: 0 = full globe, 1 = Fuyang, 2 = Hefei, 3 = Hangzhou
       let progress = 0;
       let targetProgress = 0;
       let lastFrameTime = performance.now();
       const PROGRESS_DAMPING = 3.8;
+      const JOURNEY_PROGRESS_DAMPING = 0.95;
       let transitionDirection = 0;
+      let travelFromPage = 0;
+      let travelToPage = 0;
 
       // Easing for animation curve
       const easeInOutCubic = (t) => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
@@ -841,10 +977,10 @@
       // China geographic bounds (approx) for flat-projection target
       // Zoomed into Fuyang, Anhui region
       const CHINA_BOUNDS = {
-        minLon:  115.0,
-        maxLon:  120.0,
-        minLat:  30.0,
-        maxLat:  38.0
+        minLon:  113.5,
+        maxLon:  122.5,
+        minLat:  28.5,
+        maxLat:  41.0
       };
       const CHINA_CENTER_LAT = (CHINA_BOUNDS.minLat + CHINA_BOUNDS.maxLat) / 2;
       const CHINA_CENTER_LON = (CHINA_BOUNDS.minLon + CHINA_BOUNDS.maxLon) / 2;
@@ -861,15 +997,36 @@
 
       // Focus city on flat map (page 2)
       const focusCity = { name: '阜阳', enName: 'Fuyang', lat: 32.89, lon: 115.81 };
+      const hefeiCity = { name: '合肥', enName: 'Hefei', lat: 31.82, lon: 117.25 };
+      const hangzhouCity = { name: '杭州', enName: 'Hangzhou', lat: 30.27, lon: 120.15 };
+      const shanghaiYangpuCity = { name: '上海杨浦', enName: 'Shanghai Yangpu', lat: 31.27, lon: 121.52 };
+      const beijingTongzhouCity = { name: '北京通州', enName: 'Tongzhou, Beijing', lat: 39.90, lon: 116.66 };
+      const journeyRoutes = [
+        [focusCity, hefeiCity],
+        [hefeiCity, hangzhouCity],
+        [hangzhouCity, shanghaiYangpuCity],
+        [shanghaiYangpuCity, beijingTongzhouCity]
+      ];
 
-      // Castle marker cities on flat map (page 2) — exclude Fuyang (has NPC)
+      // Castle marker cities on flat map (page 2)
       const castleCities = [
+        { name: '阜阳', enName: 'Fuyang', lat: 32.89, lon: 115.81, label: false },
         { name: '合肥', enName: 'Hefei',   lat: 31.82, lon: 117.25 },
         { name: '杭州', enName: 'Hangzhou', lat: 30.27, lon: 120.15 },
         { name: '上海', enName: 'Shanghai', lat: 31.27, lon: 121.52 },
+        { name: '北京通州', enName: 'Tongzhou', lat: 39.90, lon: 116.66 },
         { name: '通州', enName: 'Tongzhou', lat: 39.90, lon: 116.66 }
       ];
-      
+
+      function getTravelerCity() {
+        if (progress < 1.02) return focusCity;
+        const routeCitiesForProgress = getActiveRouteCities();
+        return getJourneyProgress() > 0.5 ? routeCitiesForProgress[1] : routeCitiesForProgress[0];
+      }
+
+      function isSameCity(a, b) {
+        return a && b && Math.abs(a.lat - b.lat) < 0.01 && Math.abs(a.lon - b.lon) < 0.01;
+      }
 
       // Starfield
       const stars = [];
@@ -976,8 +1133,10 @@
 
       // ===== NPC Click Handler =====
       function handleNpcClick(e) {
-        // Only handle clicks on page 2
-        if (progress < 0.5) return;
+        // Only handle clicks when the NPC is standing at Fuyang or has arrived in Hefei.
+        const canClickNpc = (currentPage === 1 && progress >= 0.5 && progress <= 1.08) ||
+          (currentPage === 2 && progress > 1.92);
+        if (!canClickNpc) return;
 
         let clickX, clickY;
         if (e.touches && e.touches.length > 0) {
@@ -1007,12 +1166,14 @@
           npcLastClickTime = now;
 
           // Advance dialog
+          const messages = getActiveDialogMessages();
           npcDialogIndex++;
           npcDialogAlpha = 0; // reset fade-in
-          if (npcDialogIndex >= npcDialogMessages.length) {
+          if (npcDialogIndex >= messages.length) {
             // Loop back to start
             npcDialogIndex = 0;
           }
+          updateOriginDetail();
         }
       }
 
@@ -1020,11 +1181,11 @@
       canvas.addEventListener('touchend', handleNpcClick);
 
       // ===== Page controls: drives page 1 -> page 2 transition =====
-      const TOTAL_PAGES = 2;
+      const TOTAL_PAGES = 6;
       let currentPage = 0;
       let visualPage = 0;
 
-      // Map page index to progress: 0→0 (globe), 1→1 (flat map)
+      // Map page index to progress: 0→0 (globe), 1→1 (Fuyang), 2→2 (Hefei), 3→3 (Hangzhou)
       function pageToProgress(page) { return page; }
 
       // ===== NPC Dialog State (must be before updatePageUI) =====
@@ -1036,17 +1197,96 @@
       let npcScreenY = 0;
       let npcDrawW = 48;
       let npcDrawH = 48;
-      const npcDialogMessages = [
-        () => "I'm Cozy",
-        () => 'Born in October 2002',
-        () => 'From Fuyang, Anhui',
-        () => 'Han Chinese',
-        () => 'Probationary CPC Member'
+      const fuyangDialogMessages = [
+        {
+          q: 'Where did you begin?',
+          bubbleA: 'In Fuyang, Anhui.',
+          detailA: 'I was born in October 2002, in a county town of Fuyang, Anhui.'
+        },
+        {
+          q: 'Who raised you when you were young?',
+          bubbleA: 'My grandparents.',
+          detailA: 'Most of my childhood was spent under the care of my grandparents. They gave me steady companionship and taught me to take things seriously from an early age.'
+        },
+        {
+          q: 'What kind of student were you as a child?',
+          bubbleA: 'Quietly hardworking.',
+          detailA: 'Since primary school, my grades were consistently strong. I did not really understand what goals meant back then; I simply felt that doing the work in front of me well was natural.'
+        },
+        {
+          q: 'What happened later?',
+          bubbleA: 'I reached the county\'s best high school.',
+          detailA: 'Later, I was admitted to the best high school in the county. That was the first time I truly realized that effort could take a person farther.'
+        },
+        {
+          q: 'What does this page mean?',
+          bubbleA: 'This is my starting point.',
+          detailA: 'This is my starting point. It was not a big city, nor a dazzling background, but it shaped my earliest character: grounded, serious, and willing to believe in long-term effort.'
+        }
       ];
+
+      const hefeiDialogMessages = [
+        {
+          q: 'What does Hefei mean to you?',
+          bubbleA: 'My university years.',
+          detailA: 'Hefei is where I spent my university years. It became the place where I moved from a county-town starting point into a broader academic and technical world.'
+        },
+        {
+          q: 'How did you get there?',
+          bubbleA: 'With a Gaokao score of 634.',
+          detailA: 'I scored 634 in the Gaokao and went on to study at Hefei University of Technology.'
+        },
+        {
+          q: 'What did you study?',
+          bubbleA: 'Intelligent Science and Technology.',
+          detailA: 'At Hefei University of Technology, I majored in Intelligent Science and Technology, a field that sits closely between computer science and artificial intelligence.'
+        },
+        {
+          q: 'How long did you live there?',
+          bubbleA: 'Four years.',
+          detailA: 'I lived and studied in Hefei for four years. Those years gave me a stable environment to grow, explore, and build a more systematic understanding of technology.'
+        },
+        {
+          q: 'What did you learn there?',
+          bubbleA: 'Computing and AI foundations.',
+          detailA: 'I learned many courses related to computer science and artificial intelligence, building foundations that later shaped my interest in AI applications, workflows, and intelligent systems.'
+        }
+      ];
+
+      function getActiveDialogMessages() {
+        return visualPage === 2 ? hefeiDialogMessages : fuyangDialogMessages;
+      }
+
+      function setDetailContent(detailEl, questionEl, answerEl, messages, isActive) {
+        if (!detailEl || !questionEl || !answerEl) return;
+        if (isActive && npcDialogIndex >= 0 && npcDialogIndex < messages.length) {
+          const dialog = messages[npcDialogIndex];
+          questionEl.textContent = `Q: ${dialog.q}`;
+          answerEl.textContent = dialog.detailA;
+          detailEl.classList.add('visible');
+        } else {
+          questionEl.textContent = 'Click the character to ask about this place.';
+          answerEl.textContent = '';
+          detailEl.classList.remove('visible');
+        }
+      }
+
+      function updatePlaceDetail() {
+        setDetailContent(originDetail, originDetailQuestion, originDetailAnswer, fuyangDialogMessages, visualPage === 1);
+        setDetailContent(hefeiDetail, hefeiDetailQuestion, hefeiDetailAnswer, hefeiDialogMessages, visualPage === 2);
+      }
+
+      function updateOriginDetail() {
+        updatePlaceDetail();
+      }
 
       function updatePageUI() {
         const isGlobe = visualPage === 0;
-        const isMap = visualPage === 1;
+        const isFuyangMap = visualPage === 1;
+        const isHefeiMap = visualPage === 2;
+        const isHangzhouMap = visualPage === 3;
+        const isShanghaiMap = visualPage === 4;
+        const isBeijingMap = visualPage === 5;
 
         if (isGlobe) {
           contentOverlay.style.opacity = '';
@@ -1055,9 +1295,14 @@
           canvas.style.cursor = 'grab';
           mapOverlay.classList.remove('exiting');
           mapOverlay.classList.remove('visible');
+          if (journeyOverlay) journeyOverlay.classList.remove('visible');
+          if (hangzhouOverlay) hangzhouOverlay.classList.remove('visible');
+          if (shanghaIOverlay) shanghaIOverlay.classList.remove('visible');
+          if (beijingOverlay) beijingOverlay.classList.remove('visible');
           // Reset NPC dialog when leaving page 2
           npcDialogIndex = -1;
           npcDialogAlpha = 0;
+          updateOriginDetail();
         } else {
           contentOverlay.style.opacity = '0';
           contentOverlay.style.transform = 'translateY(-18px)';
@@ -1065,13 +1310,24 @@
 
           canvas.style.cursor = 'pointer';
 
-          if (transitionDirection < 0) {
+          if (transitionDirection < 0 && currentPage === 0) {
             mapOverlay.classList.add('exiting');
             mapOverlay.classList.remove('visible');
           } else {
             mapOverlay.classList.remove('exiting');
-            mapOverlay.classList.add('visible');
+            mapOverlay.classList.toggle('visible', isFuyangMap);
           }
+
+          if (journeyOverlay) journeyOverlay.classList.toggle('visible', isHefeiMap);
+          if (hangzhouOverlay) hangzhouOverlay.classList.toggle('visible', isHangzhouMap);
+          if (shanghaIOverlay) shanghaIOverlay.classList.toggle('visible', isShanghaiMap);
+          if (beijingOverlay) beijingOverlay.classList.toggle('visible', isBeijingMap);
+
+          if (!isFuyangMap && !isHefeiMap) {
+            npcDialogIndex = -1;
+            npcDialogAlpha = 0;
+          }
+          updateOriginDetail();
 
           hasInteracted = true;
           if (dragHintEl) dragHintEl.classList.add('hidden');
@@ -1085,9 +1341,13 @@
       function goToPage(page) {
         const nextPage = clamp(page, 0, TOTAL_PAGES - 1);
         if (nextPage === currentPage) return;
+        travelFromPage = currentPage;
+        travelToPage = nextPage;
         transitionDirection = nextPage > currentPage ? 1 : -1;
         currentPage = nextPage;
         targetProgress = pageToProgress(currentPage);
+        npcDialogIndex = -1;
+        npcDialogAlpha = 0;
         if (transitionDirection > 0) visualPage = currentPage;
         updatePageUI();
       }
@@ -1233,6 +1493,9 @@
       function processProvinceGeoJSON(data) {
         const provinces = [];
         const anhui = [];
+        const zhejiang = [];
+        const shanghai = [];
+        const beijing = [];
         const highlighted = [];
         for (const feature of data.features || []) {
           const geom = feature.geometry;
@@ -1241,6 +1504,9 @@
           const name = String(props.name || props.fullname || '');
           const adcode = String(props.adcode || props.id || '');
           const isAnhui = name.includes('安徽') || adcode === '340000';
+          const isZhejiang = name.includes('浙江') || adcode === '330000';
+          const isShanghai = name.includes('上海') || adcode === '310000';
+          const isBeijing = name.includes('北京') || adcode === '110000';
           const isHighlightedProvince = HIGHLIGHT_PROVINCE_ADCODES.has(adcode) ||
             name.includes('北京') || name.includes('上海') || name.includes('浙江') || name.includes('安徽');
 
@@ -1250,6 +1516,9 @@
             if (pts.length > 1) {
               provinces.push(pts);
               if (isAnhui) anhui.push(pts);
+              if (isZhejiang) zhejiang.push(pts);
+              if (isShanghai) shanghai.push(pts);
+              if (isBeijing) beijing.push(pts);
               if (isHighlightedProvince) highlighted.push(pts);
             }
           };
@@ -1260,12 +1529,16 @@
             for (const polygon of geom.coordinates) for (const ring of polygon) processRing(ring);
           }
         }
-        return { provinces, anhui, highlighted };
+        return { provinces, anhui, zhejiang, shanghai, beijing, highlighted };
       }
 
       function processCityGeoJSON(data) {
         const cities = [];
         const fuyang = [];
+        const hefei = [];
+        const hangzhou = [];
+        const shanghaiYangpu = [];
+        const tongzhou = [];
         for (const feature of data.features || []) {
           const geom = feature.geometry;
           if (!geom) continue;
@@ -1273,9 +1546,14 @@
           const name = String(props.name || '');
           const adcode = String(props.adcode || '');
           const level = String(props.level || '');
-          // Only process city-level features
-          if (level !== 'city') continue;
+          // Process city-level and district-level features
+          if (level !== 'city' && level !== 'district') continue;
           const isFuyang = name.includes('阜阳') || adcode === '341200';
+          const isHefei = name.includes('合肥') || adcode === '340100';
+          const isHangzhou = name.includes('杭州') || adcode === '330100';
+          // 上海杨浦区 adcode: 310110
+          const isShanghaiYangpu = name.includes('杨浦') || adcode === '310110';
+          const isTongzhou = name.includes('通州') || adcode === '110112';
 
           const processRing = (ring) => {
             const pts = [];
@@ -1283,6 +1561,10 @@
             if (pts.length > 1) {
               cities.push(pts);
               if (isFuyang) fuyang.push(pts);
+              if (isHefei) hefei.push(pts);
+              if (isHangzhou) hangzhou.push(pts);
+              if (isShanghaiYangpu) shanghaiYangpu.push(pts);
+              if (isTongzhou) tongzhou.push(pts);
             }
           };
 
@@ -1292,7 +1574,7 @@
             for (const polygon of geom.coordinates) for (const ring of polygon) processRing(ring);
           }
         }
-        return { cities, fuyang };
+        return { cities, fuyang, hefei, hangzhou, shanghaiYangpu, tongzhou };
       }
 
       // ===== NPC Sprite Sheet =====
@@ -1352,6 +1634,9 @@
           const result = processProvinceGeoJSON(geojson);
           provinceOutlines = result.provinces;
           anhuiOutlines = result.anhui;
+          zhejiangOutlines = result.zhejiang;
+          shanghaiOutlines = result.shanghai;
+          beijingOutlines = result.beijing;
           highlightedCityProvinceOutlines = result.highlighted;
           updateLoadingBar(85);
         } catch (e) {
@@ -1364,6 +1649,10 @@
           const result = processCityGeoJSON(geojson);
           cityOutlines = result.cities;
           fuyangCityOutlines = result.fuyang;
+          hefeiCityOutlines = result.hefei;
+          hangzhouCityOutlines = result.hangzhou;
+          shanghaiYangpuOutlines = result.shanghaiYangpu;
+          tongzhouOutlines = result.tongzhou;
           updateLoadingBar(92);
         } catch (e) {
           console.warn('Failed to load China city boundaries', e);
@@ -1516,34 +1805,56 @@
       }
 
       function drawAnhuiHighlight(ctxRef) {
-        if (progress < 0.36 || anhuiOutlines.length === 0) return;
-        const appear = smoothRange(0.36, 0.82, progress);
+        if (progress < 0.36) return;
+        const travelerCity = getTravelerCity();
+        const isInShanghai = isSameCity(travelerCity, shanghaiYangpuCity);
+        const isInZhejiang = isSameCity(travelerCity, hangzhouCity);
+        const isInBeijing = isSameCity(travelerCity, beijingTongzhouCity);
+        let activeOutlines, appear;
+        if (isInBeijing) {
+          activeOutlines = beijingOutlines;
+          appear = smoothRange(4.08, 4.86, progress);
+        } else if (isInShanghai) {
+          activeOutlines = shanghaiOutlines;
+          appear = smoothRange(3.08, 3.86, progress);
+        } else if (isInZhejiang) {
+          activeOutlines = zhejiangOutlines;
+          appear = smoothRange(2.08, 2.86, progress);
+        } else {
+          activeOutlines = anhuiOutlines;
+          appear = smoothRange(0.36, 0.82, progress);
+        }
         const time = performance.now() * 0.001;
         const pulse = 0.72 + 0.28 * Math.sin(time * 2.2);
 
-        for (const outline of anhuiOutlines) {
-          drawBlendedLine(outline, ctxRef, {
-            color: 'rgba(255, 190, 96, ALPHA)',
-            lineWidth: 7.5,
-            frontAlpha: 0.18 * appear * pulse,
-            backAlpha: 0,
-            drawBack: false
-          });
-          drawBlendedLine(outline, ctxRef, {
-            color: 'rgba(255, 222, 146, ALPHA)',
-            lineWidth: 2.1,
-            frontAlpha: 0.92 * appear,
-            backAlpha: 0,
-            drawBack: false
-          });
-          drawBlendedLine(outline, ctxRef, {
-            color: 'rgba(255, 250, 226, ALPHA)',
-            lineWidth: 0.75,
-            frontAlpha: 0.86 * appear,
-            backAlpha: 0,
-            drawBack: false
-          });
+        const drawProvinceHighlight = (outlines, appear) => {
+          if (appear < 0.01 || outlines.length === 0) return;
+          for (const outline of outlines) {
+            drawBlendedLine(outline, ctxRef, {
+              color: 'rgba(255, 190, 96, ALPHA)',
+              lineWidth: 7.5,
+              frontAlpha: 0.18 * appear * pulse,
+              backAlpha: 0,
+              drawBack: false
+            });
+            drawBlendedLine(outline, ctxRef, {
+              color: 'rgba(255, 222, 146, ALPHA)',
+              lineWidth: 2.1,
+              frontAlpha: 0.92 * appear,
+              backAlpha: 0,
+              drawBack: false
+            });
+            drawBlendedLine(outline, ctxRef, {
+              color: 'rgba(255, 250, 226, ALPHA)',
+              lineWidth: 0.75,
+              frontAlpha: 0.86 * appear,
+              backAlpha: 0,
+              drawBack: false
+            });
+          }
         }
+
+        drawProvinceHighlight(activeOutlines, appear);
       }
 
       function drawCityOutlines(ctxRef) {
@@ -1563,14 +1874,22 @@
       }
 
       function drawFuyangCityHighlight(ctxRef) {
-        // Show on page 2 (progress > 0.42)
-        if (progress < 0.42 || fuyangCityOutlines.length === 0) return;
+        // Only highlight the city where the traveler currently is.
+        if (progress < 0.42) return;
+        const travelerCity = getTravelerCity();
+        let activeOutlines = fuyangCityOutlines;
+        if (isSameCity(travelerCity, hefeiCity)) activeOutlines = hefeiCityOutlines;
+        if (isSameCity(travelerCity, hangzhouCity)) activeOutlines = hangzhouCityOutlines;
+        if (isSameCity(travelerCity, shanghaiYangpuCity)) activeOutlines = shanghaiYangpuOutlines;
+        if (isSameCity(travelerCity, beijingTongzhouCity)) activeOutlines = tongzhouOutlines;
+        if (activeOutlines.length === 0) return;
+
         const appear = smoothRange(0.42, 0.88, progress);
         if (appear < 0.01) return;
         const time = performance.now() * 0.001;
         const pulse = 0.72 + 0.28 * Math.sin(time * 2.4);
 
-        for (const outline of fuyangCityOutlines) {
+        for (const outline of activeOutlines) {
           drawBlendedLine(outline, ctxRef, {
             color: 'rgba(255, 160, 60, ALPHA)',
             lineWidth: 6.0,
@@ -1668,40 +1987,37 @@
         const time = performance.now() * 0.001;
 
         const ps = 3.0; // pixel size for castle
+        const travelerCity = getTravelerCity();
 
         for (const city of castleCities) {
           const proj = projectPoint(city.lat, city.lon, cx, cy, radius, mapScale, mapCx, mapCy);
           if (proj.frontness <= 0.05) continue;
-          const px = proj.x;
-          const py = proj.y;
+          const offset = city.iconOffset || { x: 0, y: 0 };
+          const px = proj.x + offset.x;
+          const py = proj.y + offset.y;
           const vis = appear * proj.frontness;
           if (vis < 0.05) continue;
 
           // Gentle bob animation
           const bob = Math.sin(time * 2.0 + city.lat * 10) * 1.5 * vis;
+          const isActiveCity = isSameCity(city, travelerCity);
 
           // Small glow under castle
-          const glowR = 14;
-          const grd = ctx.createRadialGradient(px, py + bob, 0, px, py + bob, glowR);
-          grd.addColorStop(0, `rgba(120, 180, 255, ${(0.25 * vis).toFixed(3)})`);
-          grd.addColorStop(1, 'rgba(120, 180, 255, 0)');
-          ctx.beginPath();
-          ctx.arc(px, py + bob, glowR, 0, Math.PI * 2);
-          ctx.fillStyle = grd;
-          ctx.fill();
+          if (isActiveCity) {
+            const glowR = 14;
+            const grd = ctx.createRadialGradient(px, py + bob, 0, px, py + bob, glowR);
+            grd.addColorStop(0, `rgba(120, 180, 255, ${(0.25 * vis).toFixed(3)})`);
+            grd.addColorStop(1, 'rgba(120, 180, 255, 0)');
+            ctx.beginPath();
+            ctx.arc(px, py + bob, glowR, 0, Math.PI * 2);
+            ctx.fillStyle = grd;
+            ctx.fill();
+          }
 
           // Draw castle icon
           drawCastleIcon(px, py + bob, ps, vis);
 
-          // City name label
-          ctx.shadowColor = 'rgba(0, 0, 0, 0.9)';
-          ctx.shadowBlur = 6;
-          ctx.font = `600 11px "FreePixel", monospace`;
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'top';
-          ctx.fillStyle = `rgba(180, 210, 240, ${(0.85 * vis).toFixed(3)})`;
-          ctx.fillText(city.enName, px, py + 4*ps + bob);
-          ctx.shadowBlur = 0;
+          // City name label — removed
         }
       }
 
@@ -1785,14 +2101,187 @@
         }
       }
 
-      // Draw the focus city (Fuyang) on page 2. Fades in with progress.
+      function getJourneyProgress() {
+        if (transitionDirection !== 0 && Math.min(travelFromPage, travelToPage) === 0) return 0;
+        const segmentStart = getJourneySegmentStart();
+        const forwardProgress = smoothRange(segmentStart + 0.02, segmentStart + 0.86, progress);
+        return transitionDirection < 0 ? 1 - forwardProgress : forwardProgress;
+      }
+
+      function getJourneySegmentStart() {
+        if (transitionDirection !== 0) return Math.min(travelFromPage, travelToPage);
+        return currentPage >= 5 || progress > 4.001 ? 4
+             : currentPage >= 4 || progress > 3.001 ? 3
+             : currentPage >= 3 || progress > 2.001 ? 2 : 1;
+      }
+
+      function getActiveRouteCities() {
+        if (transitionDirection !== 0 && Math.min(travelFromPage, travelToPage) === 0) {
+          return journeyRoutes[0];
+        }
+        const segmentStart = getJourneySegmentStart();
+        const routeIndex = segmentStart >= 4 ? 3 : segmentStart >= 3 ? 2 : segmentStart >= 2 ? 1 : 0;
+        const route = journeyRoutes[routeIndex];
+        if (transitionDirection < 0) return [route[1], route[0]];
+        return route;
+      }
+
+      function getBaseFlatPoint(city, mapScale, mapCx, mapCy) {
+        return {
+          x: mapCx + (city.lon - CHINA_CENTER_LON) * mapScale,
+          y: mapCy - (city.lat - CHINA_CENTER_LAT) * mapScale
+        };
+      }
+
+      function getBaseRoutePoint(mapScale, mapCx, mapCy, amount) {
+        const points = getActiveRouteCities().map(city => getBaseFlatPoint(city, mapScale, mapCx, mapCy));
+        return getRoutePoint(points, amount);
+      }
+
+      function getRouteScreenPoints(ctxRef) {
+        const { cx, cy, radius, mapScale, mapCx, mapCy } = ctxRef;
+        return getActiveRouteCities().map(city => {
+          const proj = projectPoint(city.lat, city.lon, cx, cy, radius, mapScale, mapCx, mapCy);
+          return { x: proj.x, y: proj.y, frontness: proj.frontness, city };
+        });
+      }
+
+      function getRoutePoint(points, amount) {
+        const start = points[0];
+        const end = points[1];
+        const midX = (start.x + end.x) / 2;
+        const midY = (start.y + end.y) / 2 - 28;
+        const inv = 1 - amount;
+        return {
+          x: inv * inv * start.x + 2 * inv * amount * midX + amount * amount * end.x,
+          y: inv * inv * start.y + 2 * inv * amount * midY + amount * amount * end.y
+        };
+      }
+
+      // Draw a single route segment with given opacity and progress
+      function drawRouteSegment(ctxRef, route, alpha, drawActiveTrail, routeProgress) {
+        const { cx, cy, radius, mapScale, mapCx, mapCy } = ctxRef;
+        const points = route.map(city => {
+          const proj = projectPoint(city.lat, city.lon, cx, cy, radius, mapScale, mapCx, mapCy);
+          return { x: proj.x, y: proj.y, frontness: proj.frontness, city };
+        });
+        if (points.some(point => point.frontness <= 0.05)) return;
+        if (alpha < 0.02) return;
+
+        const steps = 42;
+        const routePts = [];
+        for (let i = 0; i <= steps; i++) {
+          routePts.push(getRoutePoint(points, i / steps));
+        }
+
+        ctx.save();
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        // Glow line
+        ctx.shadowColor = `rgba(255, 180, 80, ${(0.45 * alpha).toFixed(3)})`;
+        ctx.shadowBlur = 14;
+        ctx.strokeStyle = `rgba(255, 190, 96, ${(0.22 * alpha).toFixed(3)})`;
+        ctx.lineWidth = 7;
+        ctx.beginPath();
+        ctx.moveTo(routePts[0].x, routePts[0].y);
+        for (let i = 1; i < routePts.length; i++) ctx.lineTo(routePts[i].x, routePts[i].y);
+        ctx.stroke();
+
+        // Dashed line
+        ctx.shadowBlur = 0;
+        ctx.setLineDash([8, 7]);
+        ctx.lineDashOffset = -performance.now() * 0.025;
+        ctx.strokeStyle = `rgba(255, 236, 180, ${(0.7 * alpha).toFixed(3)})`;
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(routePts[0].x, routePts[0].y);
+        for (let i = 1; i < routePts.length; i++) ctx.lineTo(routePts[i].x, routePts[i].y);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Active trail (traveled portion)
+        if (drawActiveTrail && routeProgress !== undefined) {
+          const activeSteps = Math.max(1, Math.floor(routeProgress * steps));
+          ctx.shadowColor = `rgba(255, 230, 150, ${(0.55 * alpha).toFixed(3)})`;
+          ctx.shadowBlur = 10;
+          ctx.strokeStyle = `rgba(255, 245, 205, ${(0.95 * alpha).toFixed(3)})`;
+          ctx.lineWidth = 2.8;
+          ctx.beginPath();
+          ctx.moveTo(routePts[0].x, routePts[0].y);
+          for (let i = 1; i <= activeSteps; i++) ctx.lineTo(routePts[i].x, routePts[i].y);
+          ctx.stroke();
+        }
+
+        // City dots and labels
+        const travelerCity = getTravelerCity();
+        for (const point of points) {
+          const cityAlpha = alpha * 1;
+          if (cityAlpha < 0.02) continue;
+          const isActiveCity = isSameCity(point.city, travelerCity);
+          ctx.shadowBlur = isActiveCity ? 8 : 0;
+          ctx.beginPath();
+          ctx.arc(point.x, point.y, 4.5, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(255, 240, 205, ${(cityAlpha * (isActiveCity ? 1 : 0.5)).toFixed(3)})`;
+          ctx.fill();
+          ctx.shadowBlur = 0;
+          ctx.font = '600 12px "FreePixel", monospace';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'bottom';
+          ctx.fillStyle = `rgba(255, 232, 190, ${(0.85 * cityAlpha).toFixed(3)})`;
+          ctx.fillText(point.city.enName, point.x, point.y - 10);
+        }
+
+        ctx.restore();
+      }
+
+      function drawJourneyRoute(ctxRef) {
+        if (progress < 0.92) return;
+        const routeProgress = getJourneyProgress();
+        const segmentStart = getJourneySegmentStart();
+        const appear = smoothRange(segmentStart - 0.08, segmentStart + 0.12, progress);
+        if (appear < 0.01) return;
+
+        // Fade out after reaching destination
+        // routeProgress reaches 1.0 when progress ≈ segmentStart + 0.86
+        // Fade over ~0.35 progress units after arrival
+        const arriveProgress = segmentStart + 0.86;
+        const fadeOut = 1 - smoothRange(arriveProgress, arriveProgress + 0.35, progress);
+        const alpha = appear * fadeOut;
+        if (alpha < 0.02) return;
+
+        // Draw current active route segment (fading out after arrival)
+        const activeRouteIndex = segmentStart >= 4 ? 3 : segmentStart >= 3 ? 2 : segmentStart >= 2 ? 1 : 0;
+        const activeRoute = journeyRoutes[activeRouteIndex];
+        drawRouteSegment(ctxRef, activeRoute, alpha, true, routeProgress);
+      }
+
+      function wrapCanvasText(text, maxWidth) {
+        const words = text.split(' ');
+        const lines = [];
+        let line = '';
+        for (const word of words) {
+          const testLine = line ? `${line} ${word}` : word;
+          if (ctx.measureText(testLine).width > maxWidth && line) {
+            lines.push(line);
+            line = word;
+          } else {
+            line = testLine;
+          }
+        }
+        if (line) lines.push(line);
+        return lines;
+      }
+
+      // Draw the current traveler city. Fades in with progress.
       function drawFocusCity(ctxRef) {
         const t = progress;
         if (t < 0.36) return;
         const appear = smoothRange(0.36, 0.82, t);
         if (appear < 0.01) return;
         const { cx, cy, radius, mapScale, mapCx, mapCy } = ctxRef;
-        const proj = projectPoint(focusCity.lat, focusCity.lon, cx, cy, radius, mapScale, mapCx, mapCy);
+        const travelerCity = getTravelerCity();
+        const proj = projectPoint(travelerCity.lat, travelerCity.lon, cx, cy, radius, mapScale, mapCx, mapCy);
         const p = { x: proj.x, y: proj.y };
         const time = performance.now() * 0.001;
         const pulse = 0.6 + 0.4 * Math.sin(time * 2.0);
@@ -1840,27 +2329,32 @@
         const appear = smoothRange(0.36, 0.82, t);
         if (appear < 0.01) return;
         if (!npcReady) return;
-        const { cx, cy, radius, mapScale, mapCx, mapCy } = ctxRef;
         const time = performance.now() * 0.001;
 
-        // Only draw for Fuyang
-        const city = focusCity;
-        const proj = projectPoint(city.lat, city.lon, cx, cy, radius, mapScale, mapCx, mapCy);
-        if (proj.frontness <= 0) return;
-        const px = proj.x;
-        const py = proj.y;
-        const vis = appear * proj.frontness;
+        const routeScreenPoints = getRouteScreenPoints(ctxRef);
+        if (routeScreenPoints.some(point => point.frontness <= 0)) return;
+
+        const routeProgress = getJourneyProgress();
+        const isCityRouteTransition = transitionDirection !== 0 && Math.min(travelFromPage, travelToPage) >= 1;
+        const routeActive = isCityRouteTransition && progress > 1.02 && routeProgress > 0.005 && routeProgress < 0.995;
+        const p = getRoutePoint(routeScreenPoints, routeProgress);
+        const px = p.x;
+        const py = p.y;
+        const vis = appear * Math.min(routeScreenPoints[0].frontness, routeScreenPoints[1].frontness);
         if (vis < 0.05) return;
 
         // Walk animation timing
-        walkTimer += 1;
-        if (walkTimer % 9 === 0) {
+        walkTimer += routeActive ? 1 : 0;
+        if (walkTimer >= 9) {
+          walkTimer = 0;
           walkIndex = (walkIndex + 1) % WALK_FRAMES.length;
         }
-        const frame = WALK_FRAMES[walkIndex];
+        const frame = routeActive ? WALK_FRAMES[walkIndex] : 1;
 
-        // Direction: down (front-facing)
-        const dirRow = 0;
+        // Direction: face along the route while moving, front-facing when stopped.
+        const npcRouteCities = getActiveRouteCities();
+        const routeGoesLeft = npcRouteCities[1].lon < npcRouteCities[0].lon;
+        const dirRow = routeActive ? (routeGoesLeft ? 1 : 2) : 0;
 
         // Source coordinates in sprite sheet
         const sx = CHAR_BASE_X + frame * FRAME_W;
@@ -1918,30 +2412,55 @@
         ctx.textAlign = 'center';
         ctx.textBaseline = 'top';
         ctx.fillStyle = 'rgba(255, 240, 210, 0.9)';
-        ctx.fillText('Fuyang, Anhui', px, py + 4 + bobY);
+        const activeRouteCities = getActiveRouteCities();
+        const labelCity = routeProgress > 0.92 ? activeRouteCities[1] : activeRouteCities[0];
+        let cityRegionLabel = ', Anhui';
+        if (labelCity === hangzhouCity) cityRegionLabel = ', Zhejiang';
+        if (labelCity === shanghaiYangpuCity) cityRegionLabel = ', Shanghai';
+        if (labelCity === beijingTongzhouCity) cityRegionLabel = ', Beijing';
+        ctx.fillText(labelCity.enName + cityRegionLabel, px, py +4 + bobY);
         ctx.shadowBlur = 0;
 
-        // ===== Speech Bubble (Chat Bubble Shape) =====
-        // Determine the text content to measure width
-        const fontSize = 19;
-        ctx.font = `600 ${fontSize}px "FreePixel", monospace`;
-        let bubbleText = '';
-        if (npcDialogIndex >= 0 && npcDialogIndex < npcDialogMessages.length) {
-          bubbleText = npcDialogMessages[npcDialogIndex]();
+        if (visualPage === 3 || visualPage === 4 || visualPage === 5) {
+          ctx.restore();
+          return;
         }
 
-        // Measure text width for auto-sizing
-        const textMetrics = ctx.measureText(bubbleText);
-        const textWidth = textMetrics.width;
-        const paddingX = 22;
+        if (routeActive) {
+          ctx.restore();
+          return;
+        }
+
+        // ===== Speech Bubble (Chat Bubble Shape) =====
+        const questionFontSize = 14;
+        const answerFontSize = 13;
+        const lineHeight = 17;
+        const paddingX = 18;
         const paddingY = 14;
         const minBubbleW = 70;
-        const bubbleW = Math.max(minBubbleW, textWidth + paddingX * 2);
-        const bubbleH = fontSize + paddingY * 2;
-        const cornerRadius = 14;
+        const maxBubbleW = Math.min(width - 32, 420);
+        const textMaxW = maxBubbleW - paddingX * 2;
+        let questionLines = [];
+        let answerLines = [];
+        let bubbleW = minBubbleW;
+        let bubbleH = questionFontSize + paddingY * 2;
+        const activeDialogMessages = getActiveDialogMessages();
+
+        if (npcDialogIndex >= 0 && npcDialogIndex < activeDialogMessages.length) {
+          const dialog = activeDialogMessages[npcDialogIndex];
+          ctx.font = `600 ${questionFontSize}px "FreePixel", monospace`;
+          questionLines = wrapCanvasText(`Q: ${dialog.q}`, textMaxW);
+          const widestQuestion = questionLines.reduce((max, line) => Math.max(max, ctx.measureText(line).width), 0);
+          ctx.font = `600 ${answerFontSize}px "FreePixel", monospace`;
+          answerLines = wrapCanvasText(`A: ${dialog.bubbleA}`, textMaxW);
+          const widestAnswer = answerLines.reduce((max, line) => Math.max(max, ctx.measureText(line).width), 0);
+          bubbleW = Math.min(maxBubbleW, Math.max(minBubbleW, widestQuestion, widestAnswer) + paddingX * 2);
+          bubbleH = paddingY * 2 + questionLines.length * lineHeight + 7 + answerLines.length * lineHeight;
+        }
+        const cornerRadius = 12;
 
         // Bubble position
-        const bubbleX = px - bubbleW / 2;
+        const bubbleX = clamp(px - bubbleW / 2, 16, width - bubbleW - 16);
         const bubbleY = py - drawH + bobY - bubbleH - 16;
 
         // Bubble bob
@@ -1988,15 +2507,26 @@
         ctx.restore();
 
         // ===== Draw bubble text =====
-        if (npcDialogIndex >= 0 && npcDialogIndex < npcDialogMessages.length) {
+        if (npcDialogIndex >= 0 && npcDialogIndex < activeDialogMessages.length) {
           const textAlpha = Math.min(1, npcDialogAlpha);
-          ctx.font = `600 ${fontSize}px "FreePixel", monospace`;
-          ctx.textAlign = 'center';
+          let textY = by + paddingY + lineHeight * 0.5;
+          ctx.textAlign = 'left';
           ctx.textBaseline = 'middle';
           ctx.shadowColor = 'rgba(0, 0, 0, 0.85)';
           ctx.shadowBlur = 4;
-          ctx.fillStyle = `rgba(255, 240, 210, ${textAlpha.toFixed(3)})`;
-          ctx.fillText(bubbleText, bubbleX + bubbleW / 2, by + bubbleH / 2);
+          ctx.font = `600 ${questionFontSize}px "FreePixel", monospace`;
+          ctx.fillStyle = `rgba(255, 224, 160, ${textAlpha.toFixed(3)})`;
+          for (const line of questionLines) {
+            ctx.fillText(line, bubbleX + paddingX, textY);
+            textY += lineHeight;
+          }
+          textY += 7;
+          ctx.font = `600 ${answerFontSize}px "FreePixel", monospace`;
+          ctx.fillStyle = `rgba(255, 240, 210, ${(0.88 * textAlpha).toFixed(3)})`;
+          for (const line of answerLines) {
+            ctx.fillText(line, bubbleX + paddingX, textY);
+            textY += lineHeight;
+          }
           ctx.shadowBlur = 0;
         } else if (npcDialogIndex < 0) {
           // Blank bubble: animated dots
@@ -2057,13 +2587,13 @@
         const sphereCx = width * 0.58;
         const sphereCy = height * 0.5;
         // Flat-map center (page 2): shifted right to avoid overlapping left UI
-        const flatCx = width * 0.54;
-        const flatCy = height * 0.5;
+        const baseFlatCx = width * 0.54;
+        const baseFlatCy = height * 0.5;
 
         // Camera follows the blend
         const e = transitionEase();
-        const cx = lerp(sphereCx, flatCx, e);
-        const cy = lerp(sphereCy, flatCy, e);
+        const cx = lerp(sphereCx, baseFlatCx, e);
+        const cy = lerp(sphereCy, baseFlatCy, e);
 
         // Flat-map scale: zoom into Beijing–Shanghai–Anhui–Zhejiang region
         const CHINA_LON_SPAN = CHINA_BOUNDS.maxLon - CHINA_BOUNDS.minLon;
@@ -2072,7 +2602,18 @@
         const fitH = (height * 0.88) / CHINA_LAT_SPAN;
         const mapScale = Math.min(fitW, fitH);
 
-        return { cx, cy, radius, mapScale, mapCx: flatCx, mapCy: flatCy };
+        let mapCx = baseFlatCx;
+        let mapCy = baseFlatCy;
+        if (progress > 1) {
+          const routeProgress = getJourneyProgress();
+          const traveler = getBaseRoutePoint(mapScale, baseFlatCx, baseFlatCy, routeProgress);
+          const follow = smoothRange(1.0, 1.12, progress);
+          // Camera follows the traveler character so it stays fixed on screen
+          mapCx += (baseFlatCx - traveler.x) * follow;
+          mapCy += (baseFlatCy - traveler.y) * follow;
+        }
+
+        return { cx, cy, radius, mapScale, mapCx, mapCy };
       }
 
       function draw() {
@@ -2081,17 +2622,44 @@
         lastFrameTime = now;
 
         // Frame-rate independent damping toward the scroll-driven target.
-        const progressBlend = 1 - Math.exp(-PROGRESS_DAMPING * dt);
+        const activeDamping = (currentPage >= 2 || progress > 1.001) ? JOURNEY_PROGRESS_DAMPING : PROGRESS_DAMPING;
+        const progressBlend = 1 - Math.exp(-activeDamping * dt);
         progress += (targetProgress - progress) * progressBlend;
-        if (Math.abs(progress - targetProgress) < 0.0003) progress = targetProgress;
+        if (Math.abs(progress - targetProgress) < 0.002) progress = targetProgress;
 
-        if (transitionDirection < 0 && progress < 0.18 && visualPage !== 0) {
-          visualPage = 0;
-          updatePageUI();
-        } else if (transitionDirection > 0 && progress > 0.28 && visualPage < 1) {
-          visualPage = 1;
-          updatePageUI();
-        }
+        if (transitionDirection < 0) {
+          if (currentPage === 0 && progress < 0.18 && visualPage !== 0) {
+            visualPage = 0;
+            updatePageUI();
+          } else if (currentPage === 1 && progress < 1.72 && visualPage !== 1) {
+            visualPage = 1;
+            updatePageUI();
+          } else if (currentPage === 2 && progress < 2.72 && visualPage !== 2) {
+            visualPage = 2;
+            updatePageUI();
+          } else if (currentPage === 3 && progress < 3.72 && visualPage !== 3) {
+            visualPage = 3;
+          } else if (currentPage === 4 && progress < 4.72 && visualPage !== 4) {
+            visualPage = 4;
+            updatePageUI();
+          }
+        } else if (transitionDirection > 0) {
+          if (currentPage === 1 && progress > 0.28 && visualPage !== 1) {
+            visualPage = 1;
+            updatePageUI();
+          } else if (currentPage === 2 && progress > 1.18 && visualPage !== 2) {
+            visualPage = 2;
+            updatePageUI();
+         } else if (currentPage === 3 && progress > 2.18 && visualPage !== 3) {
+            visualPage = 3;
+            updatePageUI();
+          } else if (currentPage === 4 && progress > 3.18 && visualPage !== 4) {
+            visualPage = 4;
+          } else if (currentPage === 5 && progress > 4.18 && visualPage !== 5) {
+            visualPage = 5;
+            updatePageUI();
+          }
+       }
         if (progress === targetProgress) transitionDirection = 0;
 
         ctx.clearRect(0, 0, width, height);
@@ -2155,6 +2723,7 @@
         drawCityPoints(view);
         drawFocusCity(view);
         drawCityCastles(view);
+        drawJourneyRoute(view);
         drawHighlightCityIcons(view);
 
         // Globe rotation behavior
