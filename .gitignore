@@ -7,3 +7,5 @@ __pycache__/
 .codex/
 .joycode/
 *.sqlite3
+daily-reports/
+daily-report.json

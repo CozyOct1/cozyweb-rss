@@ -1,5 +1,5 @@
 import { zhTranslations } from './data/i18n.js';
-import { BLOG_PAGE_SIZE, BLOG_SOURCE_FILTERS, BLOG_TAG_FILTERS, normalizeArticle, renderBlogCards, renderBlogPagination } from './pages/blog-page.js';
+import { BLOG_HEADER_COPY, BLOG_PAGE_SIZE, BLOG_SOURCE_FILTERS, BLOG_TAG_FILTERS, normalizeArticle, renderBlogArticleDetail, renderBlogCards, renderBlogPagination } from './pages/blog-page.js';
 import {
   beijingTongzhouCity,
   castleCities,
@@ -646,7 +646,10 @@ mountAppShell(appRoot);
       // Blog category filtering
       const blogSourceFilter = document.getElementById('blog-source-filter');
       const blogTagRail = document.getElementById('blog-tag-rail');
-      const blogHeader = document.querySelector('.blog-header');
+      const blogHeader = document.querySelector('.blog-content-toolbar');
+      const blogCategoryHeader = document.getElementById('blog-category-header');
+      const blogListView = document.getElementById('blog-list-view');
+      const blogDetailView = document.getElementById('blog-detail-view');
       const blogMain = document.querySelector('.blog-main');
       const blogArticleScroll = document.querySelector('.blog-article-scroll');
       const blogArticles = document.getElementById('blog-articles');
@@ -655,6 +658,8 @@ mountAppShell(appRoot);
       let activeBlogSource = 'all';
       let activeBlogPage = 1;
       let allBlogArticles = [];
+      let activeBlogDetailRequestId = 0;
+      const blogDetailCache = new Map();
       const activeBlogTags = new Set();
 
       function resetBlogFilterIndexes() {
@@ -697,9 +702,26 @@ mountAppShell(appRoot);
         });
       }
 
+      function getBlogArticleSortTime(article) {
+        const createdTime = Date.parse(article.createdAt || '');
+        if (Number.isFinite(createdTime)) return createdTime;
+        const dateTime = Date.parse(article.date || '');
+        if (Number.isFinite(dateTime)) return dateTime;
+        return 0;
+      }
+
       function updateBlogHeaderState() {
         const hasSourceFilter = blogSourceFilter?.classList.contains('visible');
         if (blogHeader) blogHeader.classList.toggle('has-filter-panel', Boolean(hasSourceFilter));
+      }
+
+      function updateBlogCategoryHeader(categoryId) {
+        if (!blogCategoryHeader) return;
+        const copy = BLOG_HEADER_COPY[categoryId] || BLOG_HEADER_COPY.all;
+        blogCategoryHeader.innerHTML = `
+          <h2 class="blog-category-header-title">${copy.title}</h2>
+          <p class="blog-category-header-description">${copy.description}</p>
+        `;
       }
 
       function renderBlogSourceFilter(categoryId) {
@@ -740,10 +762,13 @@ mountAppShell(appRoot);
           if (!resp.ok) throw new Error(`daily-report.json responded ${resp.status}`);
           const data = await resp.json();
           const rawArticles = Array.isArray(data) ? data : data.articles;
-          allBlogArticles = (rawArticles || []).map(normalizeArticle);
+          allBlogArticles = (rawArticles || [])
+            .map(normalizeArticle)
+            .sort((a, b) => getBlogArticleSortTime(b) - getBlogArticleSortTime(a));
           rebuildBlogFilterIndexes(allBlogArticles);
           renderBlogSourceFilter(activeBlogCategoryId);
           renderBlogTagRail(activeBlogCategoryId);
+          updateBlogCategoryHeader(activeBlogCategoryId);
           updateBlogLayoutMode(activeBlogCategoryId);
           applyBlogFilters();
         } catch (error) {
@@ -782,12 +807,99 @@ mountAppShell(appRoot);
         }
       }
 
+      function getBlogArticleIndex(articleId) {
+        return allBlogArticles.findIndex(article => String(article.id) === String(articleId));
+      }
+
+      function getRelatedBlogArticles(article) {
+        const sameCategory = allBlogArticles.filter(item => (
+          String(item.id) !== String(article.id) && item.categoryId === article.categoryId
+        ));
+        const fallback = allBlogArticles.filter(item => String(item.id) !== String(article.id));
+        return [...sameCategory, ...fallback]
+          .filter((item, index, list) => list.findIndex(match => String(match.id) === String(item.id)) === index)
+          .slice(0, 3);
+      }
+
+      function getBlogArticleDetailUrl(article) {
+        if (article.contentUrl) return article.contentUrl;
+        if (article.reportCode) return `/assets/data/daily-reports/${article.reportCode}.json`;
+        return '';
+      }
+
+      async function loadBlogArticleDetail(article) {
+        const detailUrl = getBlogArticleDetailUrl(article);
+        if (!detailUrl) return article;
+        if (blogDetailCache.has(detailUrl)) return blogDetailCache.get(detailUrl);
+
+        const resp = await fetch(detailUrl, { cache: 'no-cache' });
+        if (!resp.ok) throw new Error(`${detailUrl} responded ${resp.status}`);
+        const detail = normalizeArticle(await resp.json());
+        const merged = { ...article, ...detail };
+        blogDetailCache.set(detailUrl, merged);
+        return merged;
+      }
+
+      function renderBlogDetailLoading(article) {
+        return `
+          <article class="blog-detail-page">
+            <button class="blog-detail-back" type="button" data-blog-detail-back>← 返回列表</button>
+            <div class="blog-empty-state">正在加载正文...</div>
+          </article>
+        `;
+      }
+
+      async function openBlogArticleDetail(articleId) {
+        if (!blogListView || !blogDetailView) return;
+        const articleIndex = getBlogArticleIndex(articleId);
+        if (articleIndex < 0) return;
+        const article = allBlogArticles[articleIndex];
+        const previousArticle = allBlogArticles[articleIndex - 1] || null;
+        const nextArticle = allBlogArticles[articleIndex + 1] || null;
+        const requestId = ++activeBlogDetailRequestId;
+        blogDetailView.innerHTML = renderBlogDetailLoading(article);
+        blogListView.hidden = true;
+        blogDetailView.hidden = false;
+        blogDetailView.scrollTo({ top: 0, behavior: 'instant' });
+        document.getElementById('blog-page')?.classList.add('blog-detail-active');
+
+        try {
+          const detailArticle = await loadBlogArticleDetail(article);
+          if (requestId !== activeBlogDetailRequestId) return;
+          blogDetailView.innerHTML = renderBlogArticleDetail(
+            detailArticle,
+            getRelatedBlogArticles(article),
+            previousArticle,
+            nextArticle
+          );
+        } catch (error) {
+          console.warn('Failed to load daily report detail', error);
+          if (requestId !== activeBlogDetailRequestId) return;
+          blogDetailView.innerHTML = renderBlogArticleDetail(
+            article,
+            getRelatedBlogArticles(article),
+            previousArticle,
+            nextArticle
+          );
+        }
+      }
+
+      function closeBlogArticleDetail() {
+        if (!blogListView || !blogDetailView) return;
+        activeBlogDetailRequestId += 1;
+        blogDetailView.hidden = true;
+        blogDetailView.innerHTML = '';
+        blogListView.hidden = false;
+        document.getElementById('blog-page')?.classList.remove('blog-detail-active');
+      }
+
       function applyBlogFilters() {
         activeBlogPage = 1;
         renderBlogArticlePage();
       }
 
       renderBlogTagRail('all');
+      updateBlogCategoryHeader('all');
       updateBlogLayoutMode('all');
       loadBlogArticles();
 
@@ -796,7 +908,33 @@ mountAppShell(appRoot);
         const sourceButton = e.target.closest('.blog-source-item');
         const tagButton = e.target.closest('.blog-tag-chip');
         const pageButton = e.target.closest('.blog-pagination-button');
-        if (!catButton && !sourceButton && !tagButton && !pageButton) return;
+        const detailBackButton = e.target.closest('[data-blog-detail-back]');
+        const detailArticleButton = e.target.closest('.blog-detail-related-item[data-article-id], .blog-detail-nav-button[data-article-id]');
+        const detailTocLink = e.target.closest('.blog-detail-toc-link[data-toc-target]');
+        const articleCard = e.target.closest('.blog-card');
+        if (!catButton && !sourceButton && !tagButton && !pageButton && !detailBackButton && !detailArticleButton && !detailTocLink && !articleCard) return;
+
+        if (detailBackButton) {
+          closeBlogArticleDetail();
+          return;
+        }
+
+        if (detailArticleButton) {
+          openBlogArticleDetail(detailArticleButton.dataset.articleId);
+          return;
+        }
+
+        if (detailTocLink) {
+          e.preventDefault();
+          const target = document.getElementById(detailTocLink.dataset.tocTarget);
+          target?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          return;
+        }
+
+        if (articleCard) {
+          openBlogArticleDetail(articleCard.dataset.articleId);
+          return;
+        }
 
         if (tagButton) {
           const tag = tagButton.dataset.tag;
@@ -841,6 +979,7 @@ mountAppShell(appRoot);
         document.querySelectorAll('.blog-tag-chip.active').forEach(btn => btn.classList.remove('active'));
         renderBlogSourceFilter(categoryId);
         renderBlogTagRail(categoryId);
+        updateBlogCategoryHeader(categoryId);
         updateBlogLayoutMode(categoryId);
         applyBlogFilters();
         blogArticleScroll?.scrollTo({ top: 0, behavior: 'smooth' });
