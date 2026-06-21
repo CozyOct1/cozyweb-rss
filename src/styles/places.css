@@ -1,0 +1,376 @@
+/* ============ Page 2 - China Map ============ */
+    .map-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 10;
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(16px);
+      transition: opacity 0.8s ease 0.1s, transform 0.9s ease 0.1s;
+    }
+
+    .map-overlay.exiting {
+      transition: opacity 0.24s ease, transform 0.3s ease;
+    }
+
+    .map-overlay.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .map-overlay .map-title,
+    .journey-overlay .map-title {
+      position: absolute;
+      top: clamp(5.5rem, 15vh, 9rem);
+      left: 0;
+      padding-left: clamp(2rem, 5vw, 4.5rem);
+      font-family: var(--app-font);
+    }
+
+    .map-overlay .map-title .eyebrow,
+    .journey-overlay .map-title .eyebrow {
+      display: block;
+      font-size: 1.00rem;
+      font-weight: 400;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: rgba(239, 236, 228, 0.55);
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.7);
+    }
+
+    .map-overlay .map-title .main,
+    .journey-overlay .map-title .main {
+      display: block;
+      margin-top: 1.25rem;
+      font-size: clamp(1.8rem, 3.8vw, 3.4rem);
+      font-weight: 700;
+      line-height: 1.05;
+      letter-spacing: 0.02em;
+      color: #efece4;
+      text-shadow: 0 2px 18px rgba(0, 0, 0, 0.55);
+    }
+
+    .map-overlay .map-title .sub,
+    .journey-overlay .map-title .sub {
+      display: block;
+      margin: 1.25rem 0 0 0;
+      font-size: 1.00rem;
+      font-weight: 400;
+      letter-spacing: 0.1em;
+      line-height: 1.9;
+      color: rgba(239, 236, 228, 0.8);
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.7);
+    }
+
+    .origin-detail {
+      max-width: min(440px, 36vw);
+      margin-top: 1.45rem;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+
+    .origin-detail.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .origin-detail .question {
+      display: block;
+      font-size: 0.82rem;
+      letter-spacing: 0.12em;
+      line-height: 1.45;
+      color: rgba(255, 224, 160, 0.9);
+    }
+
+    .origin-detail .answer {
+      margin-top: 0.55rem;
+      font-size: 0.82rem;
+      letter-spacing: 0.055em;
+      line-height: 1.65;
+      color: rgba(239, 236, 228, 0.75);
+    }
+
+    .origin-detail.place-dialog {
+      position: fixed;
+      left: clamp(2rem, 5vw, 4.5rem);
+      top: clamp(15rem, 34vh, 20rem);
+      z-index: 40;
+      width: min(440px, 36vw);
+      max-width: min(440px, 36vw);
+      height: min(430px, 48vh);
+      padding: 0;
+      opacity: 0;
+      transform: translateY(8px);
+      border: 2px solid #f5e0aa;
+      border-radius: 0;
+      background: #080e20 !important;
+      box-shadow:
+        0 0 0 2px #121a30,
+        0 0 0 4px #5a6e8c,
+        0 18px 48px #000000;
+      pointer-events: auto !important;
+      overflow: hidden;
+    }
+
+    .origin-detail.place-dialog.visible {
+      opacity: 1 !important;
+      transform: translateY(0) !important;
+      pointer-events: auto !important;
+    }
+
+    .origin-detail.place-dialog:not(.visible) {
+      pointer-events: none !important;
+    }
+
+    .pixel-chat {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      background: #080e20 !important;
+      opacity: 1 !important;
+      pointer-events: auto !important;
+    }
+
+    .pixel-chat-log {
+      flex: 1;
+      min-height: 0;
+      padding: 0.85rem 0.9rem;
+      overflow-y: auto;
+      background: #080e20 !important;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(245, 224, 170, 0.45) rgba(8, 14, 32, 0.35);
+    }
+
+    .pixel-chat-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.65rem;
+      margin-bottom: 0.82rem;
+    }
+
+    .pixel-chat-row.user {
+      justify-content: flex-end;
+    }
+
+    .pixel-avatar {
+      flex: 0 0 auto;
+      width: 38px;
+      height: 38px;
+      border: 2px solid #f5e0aa;
+      border-radius: 50%;
+      background: #0e162c;
+      box-shadow: 0 0 0 2px #080e20;
+      overflow: hidden;
+    }
+
+    .pixel-avatar.npc {
+      image-rendering: pixelated;
+      background-image: url('/assets/images/IttyBitty NPC 4.png');
+      background-size: 570px 304px;
+      background-position: -38px -152px;
+      background-repeat: no-repeat;
+    }
+
+    .pixel-avatar.user {
+      display: grid;
+      place-items: center;
+      color: #080e20;
+      background: #f5e0aa;
+      font-size: 0.7rem;
+      letter-spacing: 0.08em;
+    }
+
+    .pixel-message {
+      max-width: calc(100% - 52px);
+      padding: 0.65rem 0.72rem;
+      border: 1px solid #526078;
+      background: #111b34;
+      color: #efece4;
+      font-size: 0.76rem;
+      letter-spacing: 0.04em;
+      line-height: 1.55;
+      text-shadow: none;
+    }
+
+    .pixel-chat-row.user .pixel-message {
+      border-color: #a99768;
+      background: #2b2b2c;
+      color: #fff0d2;
+    }
+
+    .pixel-chat-composer {
+      display: flex;
+      gap: 0.5rem;
+      padding: 0.72rem;
+      border-top: 2px solid #8f8056;
+      background: #050a18;
+    }
+
+    .pixel-chat-input {
+      min-width: 0;
+      flex: 1;
+      height: 34px;
+      padding: 0 0.7rem;
+      border: 1px solid #526078;
+      border-radius: 0;
+      outline: none;
+      background: #080e20;
+      color: #fff0d2;
+      font-family: var(--app-font);
+      font-size: 0.68rem;
+      letter-spacing: 0.04em;
+    }
+
+    .pixel-chat-input:disabled {
+      color: rgba(180, 190, 200, 0.56);
+    }
+
+    .pixel-chat-send {
+      width: 38px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      border: 1px solid #f5e0aa;
+      border-radius: 0;
+      background: #2a2a25;
+      color: #fff0d2;
+      cursor: pointer;
+      pointer-events: auto !important;
+    }
+
+    .pixel-chat-send svg {
+      width: 16px;
+      height: 16px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .pixel-chat-send:hover:not(:disabled) {
+      background: #383527;
+    }
+
+    .pixel-chat-send:disabled {
+      cursor: default;
+      opacity: 0.45;
+    }
+
+    .pixel-chat-send.is-disabled {
+      cursor: default;
+      opacity: 0.45;
+    }
+
+    .journey-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 11;
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(16px);
+      transition: opacity 0.65s ease 0.1s, transform 0.75s ease 0.1s;
+    }
+
+    .journey-overlay.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .content-overlay {
+        padding-left: 1.5rem;
+      }
+
+      .name-title {
+        font-size: clamp(1.3rem, 5vw, 1.65rem);
+      }
+
+      .focus-areas {
+        font-size: 0.75rem;
+      }
+
+      .home-actions {
+        gap: 0.55rem;
+        margin-top: 1.15rem;
+      }
+
+      .home-action-button {
+        min-width: 72px;
+        height: 32px;
+        padding: 0 0.7rem;
+        font-size: 0.68rem;
+      }
+
+      .language-switcher {
+        right: 0.8rem;
+      }
+
+      .map-overlay .map-title,
+      .journey-overlay .map-title {
+        left: 0;
+        padding-left: 1.5rem;
+      }
+
+      .origin-detail {
+        max-width: min(360px, 72vw);
+        margin-top: 1rem;
+      }
+
+      .origin-detail.place-dialog {
+        width: min(360px, 72vw);
+        max-width: min(360px, 72vw);
+        height: min(360px, 45vh);
+        padding: 0;
+      }
+
+      .pixel-chat-log {
+        padding: 0.7rem;
+      }
+
+      .pixel-avatar {
+        width: 32px;
+        height: 32px;
+      }
+
+      .pixel-avatar.npc {
+        background-size: 480px 256px;
+        background-position: -32px -128px;
+      }
+
+      .pixel-message {
+        max-width: calc(100% - 44px);
+        font-size: 0.62rem;
+      }
+
+      .pixel-chat-composer {
+        padding: 0.55rem;
+      }
+
+      .pixel-chat-send {
+        width: 58px;
+      }
+
+      .origin-detail .question,
+      .origin-detail .answer {
+        font-size: 0.64rem;
+        line-height: 1.38;
+      }
+
+      .origin-detail .answer {
+        margin-top: 0.36rem;
+      }
+
+    }
+
+    @media (min-width: 1024px) {
+      .focus-areas {
+        font-size: 0.95rem;
+      }
+    }
+
+
+

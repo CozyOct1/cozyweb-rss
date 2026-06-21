@@ -1,0 +1,10 @@
+[project]
+name = "cozyweb-homepage"
+version = "0.1.0"
+description = "Static personal homepage with Python crawler utilities."
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = []
+
+[tool.uv]
+package = false

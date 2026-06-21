@@ -1,0 +1,58 @@
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --line-color: rgba(200, 210, 220, 0.35);
+      --line-color-bright: rgba(200, 210, 220, 0.6);
+      --text-primary: #e0e6ed;
+      --text-secondary: rgba(180, 190, 200, 0.7);
+      --accent: #7eb8da;
+      --bg-dark: #060b18;
+      --app-font: 'Times New Roman', 'SimSun', '宋体', serif;
+    }
+
+    html, body {
+      height: 100%;
+    }
+
+    body {
+      background: radial-gradient(ellipse at 30% 20%, rgba(25, 35, 80, 0.4) 0%, transparent 50%),
+                  radial-gradient(ellipse at 70% 80%, rgba(15, 25, 60, 0.3) 0%, transparent 50%),
+                  radial-gradient(ellipse at 50% 50%, #0d1229 0%, #060b18 100%);
+      color: var(--text-primary);
+      font-family: var(--app-font);
+      width: 100vw;
+      overflow: hidden;
+    }
+
+    /* Fixed canvas that spans the full viewport across all sections */
+    #globe-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 1;
+      cursor: grab;
+      touch-action: pan-y;
+    }
+
+    #globe-canvas:active {
+      cursor: grabbing;
+    }
+
+    .page-section {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    #page-1 {
+      pointer-events: auto;
+    }

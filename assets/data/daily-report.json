@@ -1,0 +1,204 @@
+{
+  "generatedAt": "2026-06-21T05:59:09.812641+00:00",
+  "sourceDb": "/data/workspace/cozyweb-homepage/src/crawler/data/daily_report.sqlite3",
+  "articles": [
+    {
+      "id": 10,
+      "report_code": "3862257619293193",
+      "date": "2026-06-21",
+      "title": "芯片设备“铁律”，正在被打破",
+      "summary": "“买到设备”变成了最紧急的军备竞赛。",
+      "coverUrl": "https://img.36krcdn.com/hsossms/20260621/v2_6bda30f9a8df41c3ae7fdd89d42c5411@000000@ai_oswg370927oswg1536oswg722_img_000~tplv-1marlgjv7f-ai-v3:600:400:600:400:q70.jpg",
+      "categoryId": 1,
+      "categoryName": "资讯",
+      "tags": [
+        "AI"
+      ],
+      "wordCount": 5547,
+      "sourceSite": "36Kr",
+      "sourceUrl": "https://36kr.com/p/3862257619293193",
+      "views": 0,
+      "createdAt": "2026-06-21 09:44:57"
+    },
+    {
+      "id": 11,
+      "report_code": "3861431890990089",
+      "date": "2026-06-21",
+      "title": "9600亿AI独角兽，又要融资了",
+      "summary": "它想要的估值最高可能达到1750亿美元（约合人民币1.26万亿元）。",
+      "coverUrl": "https://img.36krcdn.com/hsossms/20260620/v2_1a825dc7fdd246b6a7abeaa076b4234b@000000@ai_oswg304564oswg1536oswg722_img_000~tplv-1marlgjv7f-ai-v3:600:400:600:400:q70.jpg",
+      "categoryId": 1,
+      "categoryName": "资讯",
+      "tags": [
+        "AI"
+      ],
+      "wordCount": 3177,
+      "sourceSite": "36Kr",
+      "sourceUrl": "https://36kr.com/p/3861431890990089",
+      "views": 0,
+      "createdAt": "2026-06-21 08:49:09"
+    },
+    {
+      "id": 1,
+      "report_code": "3859519082320898",
+      "date": "2026-06-20",
+      "title": "为AI芯片“续命”，中国人造钻石等来了大机会",
+      "summary": "在AI芯片领域，金刚石散热技术已是不二之选。",
+      "coverUrl": "https://img.36krcdn.com/hsossms/20260620/v2_38f40e1b17874b3184c9a036b37ba449@6100851_oswg311993oswg1053oswg495_img_png?x-oss-process=image/resize,m_mfit,w_600,h_400,limit_0/crop,w_600,h_400,g_center",
+      "categoryId": 1,
+      "categoryName": "资讯",
+      "tags": [
+        "AI"
+      ],
+      "wordCount": 3562,
+      "sourceSite": "36Kr",
+      "sourceUrl": "https://36kr.com/p/3859519082320898",
+      "views": 0,
+      "createdAt": "2026-06-20 16:00:07"
+    },
+    {
+      "id": 2,
+      "report_code": "3861004391257094",
+      "date": "2026-06-20",
+      "title": "他刚融了27亿，李飞飞也投钱了",
+      "summary": "“不要将我的公司，贴上世界模型的标签。”",
+      "coverUrl": "https://img.36krcdn.com/hsossms/20260620/v2_985f24c1e8a04fc7ae6aa20e13187721@6100851_oswg1058994oswg1053oswg495_img_png?x-oss-process=image/resize,m_mfit,w_600,h_400,limit_0/crop,w_600,h_400,g_center",
+      "categoryId": 1,
+      "categoryName": "资讯",
+      "tags": [
+        "AI"
+      ],
+      "wordCount": 4861,
+      "sourceSite": "36Kr",
+      "sourceUrl": "https://36kr.com/p/3861004391257094",
+      "views": 0,
+      "createdAt": "2026-06-20 14:00:48"
+    },
+    {
+      "id": 3,
+      "report_code": "3859419411534850",
+      "date": "2026-06-20",
+      "title": "智谱创始人唐杰隔空对话马斯克：赶超Claude Fable 5不用等到2027年",
+      "summary": "重新校准中美大模型能力的时间差",
+      "coverUrl": "https://img.36krcdn.com/hsossms/20260620/v2_d5ae497675b94a0d93ba3d0232e1ad9f@6100851_oswg1082298oswg1053oswg495_img_png?x-oss-process=image/resize,m_mfit,w_600,h_400,limit_0/crop,w_600,h_400,g_center",
+      "categoryId": 1,
+      "categoryName": "资讯",
+      "tags": [
+        "AI"
+      ],
+      "wordCount": 2479,
+      "sourceSite": "36Kr",
+      "sourceUrl": "https://36kr.com/p/3859419411534850",
+      "views": 0,
+      "createdAt": "2026-06-20 13:00:47"
+    },
+    {
+      "id": 4,
+      "report_code": "3859434968185734",
+      "date": "2026-06-20",
+      "title": "硅谷最抢手的新岗位出现了",
+      "summary": "模型神话正式退场，落地战争全面打响。",
+      "coverUrl": "https://img.36krcdn.com/hsossms/20260619/v2_b6bd22cb314e4a4dafcc3ba1f347fd26@000000_oswg94504oswg1024oswg436_img_000?x-oss-process=image/resize,m_mfit,w_600,h_400,limit_0/crop,w_600,h_400,g_center",
+      "categoryId": 1,
+      "categoryName": "资讯",
+      "tags": [
+        "AI"
+      ],
+      "wordCount": 4365,
+      "sourceSite": "36Kr",
+      "sourceUrl": "https://36kr.com/p/3859434968185734",
+      "views": 0,
+      "createdAt": "2026-06-20 12:03:53"
+    },
+    {
+      "id": 5,
+      "report_code": "3859842727263113",
+      "date": "2026-06-20",
+      "title": "AI 成绩单背后，藏着一位华人“出题人”",
+      "summary": "AI，你需要向虎证明自己很聪明",
+      "coverUrl": "https://img.36krcdn.com/hsossms/20260620/v2_a5324c05099c4fd5b097910ff95406e8@6100851_oswg878893oswg1053oswg495_img_png?x-oss-process=image/resize,m_mfit,w_600,h_400,limit_0/crop,w_600,h_400,g_center",
+      "categoryId": 1,
+      "categoryName": "资讯",
+      "tags": [
+        "AI"
+      ],
+      "wordCount": 3341,
+      "sourceSite": "36Kr",
+      "sourceUrl": "https://36kr.com/p/3859842727263113",
+      "views": 0,
+      "createdAt": "2026-06-20 11:37:07"
+    },
+    {
+      "id": 6,
+      "report_code": "3860130092602628",
+      "date": "2026-06-20",
+      "title": "都说AI好用，为什么人效还是一样？",
+      "summary": "创业者，千万不能有守旧思维。",
+      "coverUrl": "https://img.36krcdn.com/hsossms/20260619/v2_80523bb53f294806a5acb3ccfbc4bb5e@000000@ai_oswg334663oswg1536oswg722_img_000~tplv-1marlgjv7f-ai-v3:600:400:600:400:q70.jpg",
+      "categoryId": 1,
+      "categoryName": "资讯",
+      "tags": [
+        "AI"
+      ],
+      "wordCount": 2411,
+      "sourceSite": "36Kr",
+      "sourceUrl": "https://36kr.com/p/3860130092602628",
+      "views": 0,
+      "createdAt": "2026-06-20 11:10:41"
+    },
+    {
+      "id": 7,
+      "report_code": "3860779263956226",
+      "date": "2026-06-20",
+      "title": "中国机器人充当间谍，还操纵儿童？美国泼脏水背后是一门生意",
+      "summary": "闭门造车并不是发展良策。",
+      "coverUrl": "https://img.36krcdn.com/hsossms/20260620/v2_91a178c17860425bba3125a33d1ac942@6100851@ai_oswg933045oswg1053oswg495_img_png~tplv-1marlgjv7f-ai-v3:600:400:600:400:q70.jpg",
+      "categoryId": 1,
+      "categoryName": "资讯",
+      "tags": [
+        "AI"
+      ],
+      "wordCount": 2474,
+      "sourceSite": "36Kr",
+      "sourceUrl": "https://36kr.com/p/3860779263956226",
+      "views": 0,
+      "createdAt": "2026-06-20 10:17:15"
+    },
+    {
+      "id": 8,
+      "report_code": "3860814933660674",
+      "date": "2026-06-20",
+      "title": "刚刚，诺贝尔奖得主成Anthropic新员工",
+      "summary": "博士毕业6个月直接领队AlphaFold，7年后拿下诺贝尔奖。今天，John Jumper官宣加入Anthropic。",
+      "coverUrl": "https://img.36krcdn.com/hsossms/20260620/v2_4c864f7dbd314425b2cd9d3c49c40488@000000_oswg90512oswg1280oswg544_img_000?x-oss-process=image/resize,m_mfit,w_600,h_400,limit_0/crop,w_600,h_400,g_center",
+      "categoryId": 1,
+      "categoryName": "资讯",
+      "tags": [
+        "AI"
+      ],
+      "wordCount": 3008,
+      "sourceSite": "36Kr",
+      "sourceUrl": "https://36kr.com/p/3860814933660674",
+      "views": 0,
+      "createdAt": "2026-06-20 09:08:01"
+    },
+    {
+      "id": 9,
+      "report_code": "3860798447686920",
+      "date": "2026-06-20",
+      "title": "花钱雇AI当同事，我的生意怎么样了？",
+      "summary": "每月一两千，把数字员工用到起飞。",
+      "coverUrl": "https://img.36krcdn.com/hsossms/20260620/v2_e6b49114d4014749a966c11aab392ea6@6100851_oswg919702oswg1053oswg495_img_png?x-oss-process=image/resize,m_mfit,w_600,h_400,limit_0/crop,w_600,h_400,g_center",
+      "categoryId": 1,
+      "categoryName": "资讯",
+      "tags": [
+        "AI"
+      ],
+      "wordCount": 6347,
+      "sourceSite": "36Kr",
+      "sourceUrl": "https://36kr.com/p/3860798447686920",
+      "views": 0,
+      "createdAt": "2026-06-20 08:58:09"
+    }
+  ]
+}
