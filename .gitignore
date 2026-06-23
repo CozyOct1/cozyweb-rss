@@ -9,3 +9,4 @@ __pycache__/
 *.sqlite3
 daily-reports/
 daily-report.json
+src/crawler/data/crawl_cron.log

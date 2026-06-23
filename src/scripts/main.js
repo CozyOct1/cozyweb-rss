@@ -17,6 +17,10 @@ const appRoot = document.getElementById('app');
 mountAppShell(appRoot);
 
 (() => {
+      // Centralized event listener management
+      const _ac = new AbortController();
+      const _signal = _ac.signal;
+
       // Loading screen logic
       const loadingScreen = document.getElementById('loading-screen');
       const loaderBarFill = document.getElementById('loader-bar-fill');
@@ -284,11 +288,16 @@ mountAppShell(appRoot);
         }
       }
 
+      let _resizeRaf = 0;
       function resize() {
-        width = canvas.width = window.innerWidth;
-        height = canvas.height = window.innerHeight;
+        if (_resizeRaf) cancelAnimationFrame(_resizeRaf);
+        _resizeRaf = requestAnimationFrame(() => {
+          width = canvas.width = window.innerWidth;
+          height = canvas.height = window.innerHeight;
+          _resizeRaf = 0;
+        });
       }
-      window.addEventListener('resize', resize);
+      window.addEventListener('resize', resize, { signal: _signal });
       resize();
 
       // ===== Pointer / Touch interaction (only on page 1) =====
@@ -327,17 +336,17 @@ mountAppShell(appRoot);
 
       function onPointerUp() { isDragging = false; }
 
-      canvas.addEventListener('mousedown', onPointerDown);
+      canvas.addEventListener('mousedown', onPointerDown, { signal: _signal });
       window.addEventListener('mousemove', (e) => {
         lastMouseX = e.clientX;
         lastMouseY = e.clientY;
         onPointerMove(e);
-      });
-      window.addEventListener('mouseup', onPointerUp);
-      canvas.addEventListener('touchstart', onPointerDown, { passive: false });
-      window.addEventListener('touchmove', onPointerMove, { passive: false });
-      window.addEventListener('touchend', onPointerUp);
-      window.addEventListener('touchcancel', onPointerUp);
+      }, { signal: _signal });
+      window.addEventListener('mouseup', onPointerUp, { signal: _signal });
+      canvas.addEventListener('touchstart', onPointerDown, { passive: false, signal: _signal });
+      window.addEventListener('touchmove', onPointerMove, { passive: false, signal: _signal });
+      window.addEventListener('touchend', onPointerUp, { signal: _signal });
+      window.addEventListener('touchcancel', onPointerUp, { signal: _signal });
 
       // ===== Page controls: drives page 1 -> page 2 transition =====
       const TOTAL_PAGES = 6;
@@ -481,7 +490,7 @@ mountAppShell(appRoot);
         if (now - lastPlaceSendEventTime < 250) return;
         lastPlaceSendEventTime = now;
         sendPlaceQuestion(chat);
-      }, true);
+      }, { capture: true, signal: _signal });
 
       document.addEventListener('click', (e) => {
         const sendButton = e.target.closest('.pixel-chat-send');
@@ -489,7 +498,7 @@ mountAppShell(appRoot);
           e.preventDefault();
           e.stopPropagation();
         }
-      }, true);
+      }, { capture: true, signal: _signal });
 
       function updatePageUI() {
         // Blog mode has its own UI management
@@ -586,7 +595,7 @@ mountAppShell(appRoot);
           e.preventDefault();
           if (isInBlogMode) return;
           goToPage(currentPage - 1);
-        });
+        }, { signal: _signal });
       }
 
       if (pageDownButton) {
@@ -594,7 +603,7 @@ mountAppShell(appRoot);
           e.preventDefault();
           if (isInBlogMode) return;
           goToNextPage();
-        });
+        }, { signal: _signal });
       }
 
       if (aboutActionButton) {
@@ -607,7 +616,7 @@ mountAppShell(appRoot);
           lastAboutActionTime = now;
           goToPage(1);
         };
-        aboutActionButton.addEventListener('click', handleAboutAction);
+        aboutActionButton.addEventListener('click', handleAboutAction, { signal: _signal });
 
         document.addEventListener('pointerdown', (e) => {
           if (currentPage !== 0) return;
@@ -616,10 +625,10 @@ mountAppShell(appRoot);
             e.clientY >= rect.top && e.clientY <= rect.bottom;
           if (!isInside) return;
           handleAboutAction(e);
-        }, true);
+        }, { capture: true, signal: _signal });
       }
-      if (langZhButton) langZhButton.addEventListener('click', () => setLanguage('zh'));
-      if (langEnButton) langEnButton.addEventListener('click', () => setLanguage('en'));
+      if (langZhButton) langZhButton.addEventListener('click', () => setLanguage('zh'), { signal: _signal });
+      if (langEnButton) langEnButton.addEventListener('click', () => setLanguage('en'), { signal: _signal });
       if (blogActionButton) {
         let lastBlogActionTime = 0;
         const handleBlogAction = (e) => {
@@ -630,7 +639,7 @@ mountAppShell(appRoot);
           lastBlogActionTime = now;
           enterBlogMode();
         };
-        blogActionButton.addEventListener('click', handleBlogAction);
+        blogActionButton.addEventListener('click', handleBlogAction, { signal: _signal });
         document.addEventListener('pointerdown', (e) => {
           if (isInBlogMode || currentPage !== 0) return;
           const rect = blogActionButton.getBoundingClientRect();
@@ -638,10 +647,10 @@ mountAppShell(appRoot);
             e.clientY >= rect.top && e.clientY <= rect.bottom;
           if (!isInside) return;
           handleBlogAction(e);
-        }, true);
+        }, { capture: true, signal: _signal });
       }
       if (blogBackButton) {
-        blogBackButton.addEventListener('click', () => exitBlogMode());
+        blogBackButton.addEventListener('click', () => exitBlogMode(), { signal: _signal });
       }
       // Blog category filtering
       const blogSourceFilter = document.getElementById('blog-source-filter');
@@ -654,13 +663,35 @@ mountAppShell(appRoot);
       const blogArticleScroll = document.querySelector('.blog-article-scroll');
       const blogArticles = document.getElementById('blog-articles');
       const blogPagination = document.getElementById('blog-pagination');
+      const blogPageJumpInput = document.getElementById('blog-page-jump-input');
       let activeBlogCategoryId = 'all';
       let activeBlogSource = 'all';
       let activeBlogPage = 1;
       let allBlogArticles = [];
       let activeBlogDetailRequestId = 0;
       const blogDetailCache = new Map();
+      const BLOG_DETAIL_CACHE_MAX = 50;
+      function blogDetailCacheSet(key, value) {
+        blogDetailCache.set(key, value);
+        if (blogDetailCache.size > BLOG_DETAIL_CACHE_MAX) {
+          const oldest = blogDetailCache.keys().next().value;
+          blogDetailCache.delete(oldest);
+        }
+      }
       const activeBlogTags = new Set();
+
+      if (blogPageJumpInput) {
+        blogPageJumpInput.addEventListener('keydown', (e) => {
+          if (e.key !== 'Enter') return;
+          const jumpPage = Number(blogPageJumpInput.value);
+          if (!Number.isFinite(jumpPage) || jumpPage < 1) return;
+          const totalFiltered = getFilteredBlogArticles().length;
+          const totalPages = Math.ceil(totalFiltered / BLOG_PAGE_SIZE);
+          activeBlogPage = Math.min(jumpPage, Math.max(1, totalPages));
+          renderBlogArticlePage();
+          blogArticleScroll?.scrollTo({ top: 0, behavior: 'smooth' });
+        }, { signal: _signal });
+      }
 
       function resetBlogFilterIndexes() {
         BLOG_SOURCE_FILTERS.all = [];
@@ -678,27 +709,45 @@ mountAppShell(appRoot);
 
       function rebuildBlogFilterIndexes(articles) {
         resetBlogFilterIndexes();
-        const sourcesByCategory = new Map();
-        const tagsByCategory = new Map();
+        const sourceCountsByCategory = new Map();
+        const tagCountsByCategory = new Map();
 
         articles.forEach(article => {
           const categoryId = String(article.categoryId);
-          if (!sourcesByCategory.has(categoryId)) sourcesByCategory.set(categoryId, new Set());
-          if (!tagsByCategory.has(categoryId)) tagsByCategory.set(categoryId, new Set());
-          sourcesByCategory.get(categoryId).add(article.sourceSite || '其他');
-          article.tags.forEach(tag => tagsByCategory.get(categoryId).add(tag));
+          if (!sourceCountsByCategory.has(categoryId)) sourceCountsByCategory.set(categoryId, new Map());
+          if (!tagCountsByCategory.has(categoryId)) tagCountsByCategory.set(categoryId, new Map());
+
+          const sourceCounts = sourceCountsByCategory.get(categoryId);
+          const sourceKey = article.sourceSite || '其他';
+          sourceCounts.set(sourceKey, (sourceCounts.get(sourceKey) || 0) + 1);
+
+          const tagCounts = tagCountsByCategory.get(categoryId);
+          article.tags.forEach(tag => {
+            tagCounts.set(tag, (tagCounts.get(tag) || 0) + 1);
+          });
         });
 
-        sourcesByCategory.forEach((sources, categoryId) => {
+        sourceCountsByCategory.forEach((sourceCounts, categoryId) => {
+          const total = articles.filter(a => String(a.categoryId) === categoryId).length;
           BLOG_SOURCE_FILTERS[categoryId] = [
-            { id: 'all', label: '全部' },
-            ...Array.from(sources).map(source => ({ id: source, label: source }))
+            { id: 'all', label: `全部`, count: total },
+            ...Array.from(sourceCounts.entries())
+              .filter(([source]) => source !== '其他')
+              .map(([source, count]) => ({ id: source, label: source, count }))
+              .sort((a, b) => b.count - a.count)
           ];
-          if (!sources.has('其他')) BLOG_SOURCE_FILTERS[categoryId].push({ id: '其他', label: '其他' });
+          if (!sourceCounts.has('其他')) {
+            BLOG_SOURCE_FILTERS[categoryId].push({ id: '其他', label: '其他', count: 0 });
+          } else {
+            BLOG_SOURCE_FILTERS[categoryId].push({ id: '其他', label: '其他', count: sourceCounts.get('其他') });
+          }
         });
 
-        tagsByCategory.forEach((tags, categoryId) => {
-          BLOG_TAG_FILTERS[categoryId] = Array.from(tags);
+        tagCountsByCategory.forEach((tagCounts, categoryId) => {
+          BLOG_TAG_FILTERS[categoryId] = Array.from(tagCounts.entries())
+            .map(([tag, count]) => ({ id: tag, label: tag, count }))
+            .sort((a, b) => b.count - a.count)
+            .slice(0, 30);
         });
       }
 
@@ -730,7 +779,8 @@ mountAppShell(appRoot);
         activeBlogSource = 'all';
         blogSourceFilter.innerHTML = options.map((option, index) => {
           const activeClass = index === 0 ? ' active' : '';
-          return `<button class="blog-source-item${activeClass}" data-source-site="${option.id}" type="button">${option.label}</button>`;
+          const countLabel = option.count !== undefined ? `${option.label}(${option.count})` : option.label;
+          return `<button class="blog-source-item${activeClass}" data-source-site="${option.id}" type="button">${countLabel}</button>`;
         }).join('');
         blogSourceFilter.classList.toggle('visible', options.length > 0);
         updateBlogHeaderState();
@@ -741,9 +791,44 @@ mountAppShell(appRoot);
         const tags = BLOG_TAG_FILTERS[categoryId] || [];
         activeBlogTags.clear();
         blogTagRail.innerHTML = `
-          <div class="blog-tag-rail-title">标签</div>
+          <div class="blog-tag-rail-title">热门标签</div>
           <div class="blog-tag-wall">
-            ${tags.map(tag => `<button class="blog-tag-chip" data-tag="${tag}" type="button">${tag}</button>`).join('')}
+            ${tags.map(tag => {
+              const tagId = tag.id || tag;
+              const tagLabel = tag.count !== undefined ? `${tag.label || tagId}(${tag.count})` : tagId;
+              return `<button class="blog-tag-chip" data-tag="${tagId}" type="button">${tagLabel}</button>`;
+            }).join('')}
+          </div>
+        `;
+        blogTagRail.classList.toggle('visible', tags.length > 0);
+      }
+
+      function computeAndRenderTagsForSource(categoryId, sourceId) {
+        if (!blogTagRail) return;
+        const baseArticles = categoryId === 'all'
+          ? allBlogArticles
+          : allBlogArticles.filter(a => String(a.categoryId) === categoryId);
+        const filtered = sourceId === 'all'
+          ? baseArticles
+          : baseArticles.filter(a => (a.sourceSite || '其他') === sourceId);
+
+        const tagCounts = new Map();
+        filtered.forEach(article => {
+          article.tags.forEach(tag => {
+            tagCounts.set(tag, (tagCounts.get(tag) || 0) + 1);
+          });
+        });
+
+        const tags = Array.from(tagCounts.entries())
+          .map(([tag, count]) => ({ id: tag, label: tag, count }))
+          .sort((a, b) => b.count - a.count)
+          .slice(0, 30);
+
+        activeBlogTags.clear();
+        blogTagRail.innerHTML = `
+          <div class="blog-tag-rail-title">热门标签</div>
+          <div class="blog-tag-wall">
+            ${tags.map(tag => `<button class="blog-tag-chip" data-tag="${tag.id}" type="button">${tag.label}(${tag.count})</button>`).join('')}
           </div>
         `;
         blogTagRail.classList.toggle('visible', tags.length > 0);
@@ -758,13 +843,14 @@ mountAppShell(appRoot);
       async function loadBlogArticles() {
         if (!blogArticles) return;
         try {
-          const resp = await fetch('/assets/data/daily-report.json', { cache: 'no-cache' });
+          const resp = await fetch('/assets/data/daily-report.json', { cache: 'default' });
           if (!resp.ok) throw new Error(`daily-report.json responded ${resp.status}`);
           const data = await resp.json();
           const rawArticles = Array.isArray(data) ? data : data.articles;
           allBlogArticles = (rawArticles || [])
             .map(normalizeArticle)
             .sort((a, b) => getBlogArticleSortTime(b) - getBlogArticleSortTime(a));
+          invalidateFilteredBlogCache();
           rebuildBlogFilterIndexes(allBlogArticles);
           renderBlogSourceFilter(activeBlogCategoryId);
           renderBlogTagRail(activeBlogCategoryId);
@@ -778,13 +864,25 @@ mountAppShell(appRoot);
         }
       }
 
+      let _filteredBlogCache = null;
+      let _filteredBlogCacheKey = '';
       function getFilteredBlogArticles() {
-        return allBlogArticles.filter(article => {
+        const cacheKey = `${activeBlogCategoryId}|${activeBlogSource}|${Array.from(activeBlogTags).sort().join(',')}`;
+        if (_filteredBlogCache && _filteredBlogCacheKey === cacheKey) return _filteredBlogCache;
+        const result = allBlogArticles.filter(article => {
           const categoryMatches = activeBlogCategoryId === 'all' || String(article.categoryId) === activeBlogCategoryId;
           const sourceMatches = activeBlogSource === 'all' || article.sourceSite === activeBlogSource;
           const tagMatches = activeBlogTags.size === 0 || article.tags.some(tag => activeBlogTags.has(tag));
           return categoryMatches && sourceMatches && tagMatches;
         });
+        _filteredBlogCache = result;
+        _filteredBlogCacheKey = cacheKey;
+        return result;
+      }
+
+      function invalidateFilteredBlogCache() {
+        _filteredBlogCache = null;
+        _filteredBlogCacheKey = '';
       }
 
       function renderBlogArticlePage() {
@@ -812,13 +910,22 @@ mountAppShell(appRoot);
       }
 
       function getRelatedBlogArticles(article) {
-        const sameCategory = allBlogArticles.filter(item => (
-          String(item.id) !== String(article.id) && item.categoryId === article.categoryId
-        ));
-        const fallback = allBlogArticles.filter(item => String(item.id) !== String(article.id));
-        return [...sameCategory, ...fallback]
-          .filter((item, index, list) => list.findIndex(match => String(match.id) === String(item.id)) === index)
-          .slice(0, 3);
+        const seen = new Set();
+        const result = [];
+        const addUnique = (item) => {
+          const id = String(item.id);
+          if (id === String(article.id) || seen.has(id)) return;
+          seen.add(id);
+          result.push(item);
+        };
+        for (const item of allBlogArticles) {
+          if (item.categoryId === article.categoryId) addUnique(item);
+        }
+        for (const item of allBlogArticles) {
+          addUnique(item);
+          if (result.length >= 3) break;
+        }
+        return result.slice(0, 3);
       }
 
       function getBlogArticleDetailUrl(article) {
@@ -832,11 +939,11 @@ mountAppShell(appRoot);
         if (!detailUrl) return article;
         if (blogDetailCache.has(detailUrl)) return blogDetailCache.get(detailUrl);
 
-        const resp = await fetch(detailUrl, { cache: 'no-cache' });
+        const resp = await fetch(detailUrl, { cache: 'default' });
         if (!resp.ok) throw new Error(`${detailUrl} responded ${resp.status}`);
         const detail = normalizeArticle(await resp.json());
         const merged = { ...article, ...detail };
-        blogDetailCache.set(detailUrl, merged);
+        blogDetailCacheSet(detailUrl, merged);
         return merged;
       }
 
@@ -894,6 +1001,7 @@ mountAppShell(appRoot);
       }
 
       function applyBlogFilters() {
+        invalidateFilteredBlogCache();
         activeBlogPage = 1;
         renderBlogArticlePage();
       }
@@ -908,11 +1016,12 @@ mountAppShell(appRoot);
         const sourceButton = e.target.closest('.blog-source-item');
         const tagButton = e.target.closest('.blog-tag-chip');
         const pageButton = e.target.closest('.blog-pagination-button');
+        const jumpButton = e.target.closest('#blog-page-jump-button');
         const detailBackButton = e.target.closest('[data-blog-detail-back]');
         const detailArticleButton = e.target.closest('.blog-detail-related-item[data-article-id], .blog-detail-nav-button[data-article-id]');
         const detailTocLink = e.target.closest('.blog-detail-toc-link[data-toc-target]');
         const articleCard = e.target.closest('.blog-card');
-        if (!catButton && !sourceButton && !tagButton && !pageButton && !detailBackButton && !detailArticleButton && !detailTocLink && !articleCard) return;
+        if (!catButton && !sourceButton && !tagButton && !pageButton && !jumpButton && !detailBackButton && !detailArticleButton && !detailTocLink && !articleCard) return;
 
         if (detailBackButton) {
           closeBlogArticleDetail();
@@ -956,6 +1065,7 @@ mountAppShell(appRoot);
           document.querySelectorAll('.blog-source-item').forEach(btn => {
             btn.classList.toggle('active', btn === sourceButton);
           });
+          computeAndRenderTagsForSource(activeBlogCategoryId, activeBlogSource);
           applyBlogFilters();
           blogArticleScroll?.scrollTo({ top: 0, behavior: 'smooth' });
           return;
@@ -965,6 +1075,18 @@ mountAppShell(appRoot);
           const nextPage = Number(pageButton.dataset.page);
           if (!Number.isFinite(nextPage) || pageButton.disabled || nextPage === activeBlogPage) return;
           activeBlogPage = nextPage;
+          renderBlogArticlePage();
+          blogArticleScroll?.scrollTo({ top: 0, behavior: 'smooth' });
+          return;
+        }
+
+        if (jumpButton) {
+          const jumpInput = document.getElementById('blog-page-jump-input');
+          const jumpPage = Number(jumpInput?.value);
+          if (!Number.isFinite(jumpPage) || jumpPage < 1) return;
+          const totalFiltered = getFilteredBlogArticles().length;
+          const totalPages = Math.ceil(totalFiltered / BLOG_PAGE_SIZE);
+          activeBlogPage = Math.min(jumpPage, Math.max(1, totalPages));
           renderBlogArticlePage();
           blogArticleScroll?.scrollTo({ top: 0, behavior: 'smooth' });
           return;
@@ -983,7 +1105,7 @@ mountAppShell(appRoot);
         updateBlogLayoutMode(categoryId);
         applyBlogFilters();
         blogArticleScroll?.scrollTo({ top: 0, behavior: 'smooth' });
-      });
+      }, { signal: _signal });
       window.addEventListener('keydown', (e) => {
         if (isInBlogMode) {
           if (e.key === 'ArrowDown' || e.key === 'PageDown' || e.key === ' ' ||
@@ -1000,7 +1122,7 @@ mountAppShell(appRoot);
           e.preventDefault();
           goToPage(currentPage - 1);
         }
-      });
+      }, { signal: _signal });
 
       applyLanguage();
       updatePageUI();
@@ -1057,23 +1179,32 @@ mountAppShell(appRoot);
         return { x, y, frontness, sphereFrontness, mode: t >= 0.9999 ? 'flat' : 'blend' };
       }
 
-      // Generate latitude line points
+      // Generate latitude line points (cached — these never change)
+      const _latLineCache = new Map();
       function getLatLine(latIndex, totalLines) {
+        const key = `${latIndex}-${totalLines}`;
+        if (_latLineCache.has(key)) return _latLineCache.get(key);
         const lat = -90 + (180 / (totalLines + 1)) * (latIndex + 1);
         const points = [];
         for (let i = 0; i <= LINE_SEGMENTS; i++) {
           const lon = -180 + (360 * i) / LINE_SEGMENTS;
           points.push({ lat, lon });
         }
+        _latLineCache.set(key, points);
         return points;
       }
+
+      const _lonLineCache = new Map();
       function getLonLine(lonIndex, totalLines) {
+        const key = `${lonIndex}-${totalLines}`;
+        if (_lonLineCache.has(key)) return _lonLineCache.get(key);
         const lon = -180 + (360 * lonIndex) / totalLines;
         const points = [];
         for (let i = 0; i <= LINE_SEGMENTS; i++) {
           const lat = -90 + (180 * i) / LINE_SEGMENTS;
           points.push({ lat, lon });
         }
+        _lonLineCache.set(key, points);
         return points;
       }
 
@@ -1247,13 +1378,15 @@ mountAppShell(appRoot);
         throw lastError;
       }
 
-      // 延迟加载城市数据（3.7MB，页面显示后再加载）
+      // 延迟加载城市数据（优先 gz 压缩版本，1.2MB vs 3.7MB）
       let citiesDataLoaded = false;
       async function loadCitiesData() {
         if (citiesDataLoaded) return;
         try {
-          const resp = await fetch('/assets/data/china-cities-full.json');
-          const geojson = await resp.json();
+          const geojson = await fetchJsonAsset([
+            { url: '/assets/data/china-cities-full.json.gz', gzip: true },
+            { url: '/assets/data/china-cities-full.json' }
+          ]);
           const result = processCityGeoJSON(geojson);
           cityOutlines = result.cities;
           fuyangCityOutlines = result.fuyang;
@@ -1281,10 +1414,12 @@ mountAppShell(appRoot);
         }
         updateLoadingBar(25);
         
-        // 优先使用 110m 数据（106KB vs 739KB），更快加载
+        // 优先使用 110m gzip 数据（38KB vs 106KB），更快加载
         try {
-          const resp = await fetch('/assets/data/countries-110m.json');
-          const topo = await resp.json();
+          const topo = await fetchJsonAsset([
+            { url: '/assets/data/countries-110m.json.gz', gzip: true },
+            { url: '/assets/data/countries-110m.json' }
+          ]);
           const geojson = topojson.feature(topo, topo.objects.countries);
           const result = processGeoJSON(geojson);
           countryOutlines = result.outlines;
@@ -1293,8 +1428,10 @@ mountAppShell(appRoot);
         } catch (e) {
           console.warn('110m failed, trying 50m...', e);
           try {
-            const resp = await fetch('/assets/data/countries-50m.json');
-            const topo = await resp.json();
+            const topo = await fetchJsonAsset([
+              { url: '/assets/data/countries-50m.json.gz', gzip: true },
+              { url: '/assets/data/countries-50m.json' }
+            ]);
             const geojson = topojson.feature(topo, topo.objects.countries);
             const result = processGeoJSON(geojson);
             countryOutlines = result.outlines;
@@ -1328,17 +1465,13 @@ mountAppShell(appRoot);
 
       // Draw a 3D/blended polyline; auto-handles front/back depth on sphere
       // opts: { color, lineWidth, frontAlpha, backAlpha, strictSphereDepth }
-      function drawBlendedLine(points, ctxRef, opts) {
+      // Batched segment collector: splits points into front/back segments without drawing
+      function _collectBlendedSegments(points, ctxRef, opts, frontSegsOut, backSegsOut) {
         const t = progress;
         const { cx, cy, radius, mapScale, mapCx, mapCy } = ctxRef;
-        const { color, lineWidth = 1, frontAlpha = 1, backAlpha = 0.06, drawBack = true, strictSphereDepth = false } = opts;
-
-        // When mostly flat, treat everything as "front"
+        const { frontAlpha = 1, backAlpha = 0.06, strictSphereDepth = false } = opts;
         const flatMode = !strictSphereDepth && t > 0.35;
-
-        let frontSegs = [], backSegs = [];
         let curFront = [], curBack = [];
-
         for (let i = 0; i < points.length; i++) {
           const pp = points[i];
           const proj = projectPoint(pp.lat, pp.lon, cx, cy, radius, mapScale, mapCx, mapCy);
@@ -1347,14 +1480,22 @@ mountAppShell(appRoot);
           const pt = { x: proj.x, y: proj.y };
           if (isFront) {
             curFront.push(pt);
-            if (curBack.length > 0) { backSegs.push(curBack); curBack = []; }
+            if (curBack.length > 0) { backSegsOut.push(curBack); curBack = []; }
           } else {
             curBack.push(pt);
-            if (curFront.length > 0) { frontSegs.push(curFront); curFront = []; }
+            if (curFront.length > 0) { frontSegsOut.push(curFront); curFront = []; }
           }
         }
-        if (curFront.length > 0) frontSegs.push(curFront);
-        if (curBack.length > 0) backSegs.push(curBack);
+        if (curFront.length > 0) frontSegsOut.push(curFront);
+        if (curBack.length > 0) backSegsOut.push(curBack);
+      }
+
+      function drawBlendedLine(points, ctxRef, opts) {
+        const t = progress;
+        const { color, lineWidth = 1, frontAlpha = 1, backAlpha = 0.06, drawBack = true, strictSphereDepth = false } = opts;
+
+        let frontSegs = [], backSegs = [];
+        _collectBlendedSegments(points, ctxRef, opts, frontSegs, backSegs);
 
         // Back lines (only when sphere is visible)
         if (drawBack && t < 0.6) {
@@ -1917,14 +2058,14 @@ mountAppShell(appRoot);
       }
 
       function wrapCanvasText(text, maxWidth) {
-        const words = text.split(' ');
         const lines = [];
         let line = '';
-        for (const word of words) {
-          const testLine = line ? `${line} ${word}` : word;
+        // Iterate character-by-character to support CJK text (no spaces between words)
+        for (const char of text) {
+          const testLine = line + char;
           if (ctx.measureText(testLine).width > maxWidth && line) {
             lines.push(line);
-            line = word;
+            line = char;
           } else {
             line = testLine;
           }
@@ -2117,17 +2258,7 @@ mountAppShell(appRoot);
           }
         }
 
-        if (visualPage === 3 || visualPage === 4 || visualPage === 5) {
-          ctx.restore();
-          return;
-        }
-
-        if (routeActive) {
-          ctx.restore();
-          return;
-        }
-
-        if (visualPage >= 1 && visualPage <= 5) {
+        if (visualPage >= 1 && visualPage <= 5 || routeActive) {
           ctx.restore();
           return;
         }
@@ -2328,6 +2459,11 @@ mountAppShell(appRoot);
         const dt = Math.min(48, now - lastFrameTime) / 1000;
         lastFrameTime = now;
 
+        // Pause rendering when page is hidden to save CPU/GPU
+        if (document.hidden) {
+          return; // Stop rAF loop; visibilitychange listener will resume
+        }
+
         // Frame-rate independent damping toward the current page target.
         const activeDamping = isReturningToGlobe
           ? RETURN_GLOBE_DAMPING
@@ -2393,21 +2529,46 @@ mountAppShell(appRoot);
         const gridAlpha = 1 - smoothRange(0.02, 0.15, progress);
         if (gridAlpha > 0.01) {
           const baseAlpha = 0.18 * gridAlpha;
+          const gridColor = 'rgba(180, 195, 220, ALPHA)';
+          const gridLineWidth = 0.5;
+          const gridBackAlpha = 0.04 * gridAlpha;
+          // Batch front/back segments across all grid lines to reduce beginPath/stroke calls
+          const allGridFrontSegs = [];
+          const allGridBackSegs = [];
           for (let i = 0; i < LAT_LINES; i++) {
-            drawBlendedLine(getLatLine(i, LAT_LINES), view, {
-              color: 'rgba(180, 195, 220, ALPHA)',
-              lineWidth: 0.5,
-              frontAlpha: baseAlpha,
-              backAlpha: 0.04 * gridAlpha
-            });
+            const pts = getLatLine(i, LAT_LINES);
+            _collectBlendedSegments(pts, view, { frontAlpha: baseAlpha, backAlpha: gridBackAlpha }, allGridFrontSegs, allGridBackSegs);
           }
           for (let i = 0; i < LON_LINES; i++) {
-            drawBlendedLine(getLonLine(i, LON_LINES), view, {
-              color: 'rgba(180, 195, 220, ALPHA)',
-              lineWidth: 0.5,
-              frontAlpha: baseAlpha,
-              backAlpha: 0.04 * gridAlpha
-            });
+            const pts = getLonLine(i, LON_LINES);
+            _collectBlendedSegments(pts, view, { frontAlpha: baseAlpha, backAlpha: gridBackAlpha }, allGridFrontSegs, allGridBackSegs);
+          }
+          // Draw back segments in one batch
+          if (gridBackAlpha > 0.005 && progress < 0.6) {
+            const ba = gridBackAlpha * (1 - progress);
+            if (ba > 0.005) {
+              ctx.strokeStyle = gridColor.replace('ALPHA', ba.toFixed(3));
+              ctx.lineWidth = Math.max(0.3, gridLineWidth * 0.5);
+              ctx.beginPath();
+              for (const seg of allGridBackSegs) {
+                if (seg.length < 2) continue;
+                ctx.moveTo(seg[0].x, seg[0].y);
+                for (let i = 1; i < seg.length; i++) ctx.lineTo(seg[i].x, seg[i].y);
+              }
+              ctx.stroke();
+            }
+          }
+          // Draw front segments in one batch
+          if (baseAlpha > 0.005) {
+            ctx.strokeStyle = gridColor.replace('ALPHA', baseAlpha.toFixed(3));
+            ctx.lineWidth = gridLineWidth;
+            ctx.beginPath();
+            for (const seg of allGridFrontSegs) {
+              if (seg.length < 2) continue;
+              ctx.moveTo(seg[0].x, seg[0].y);
+              for (let i = 1; i < seg.length; i++) ctx.lineTo(seg[i].x, seg[i].y);
+            }
+            ctx.stroke();
           }
         }
 
@@ -2416,16 +2577,20 @@ mountAppShell(appRoot);
         const otherAlphaFlat = smoothRange(0.5, 0.85, progress) * 0.06;
         const otherAlpha = otherAlphaSphere + otherAlphaFlat;
         if (otherAlpha > 0.01) {
+          const otherFrontSegs = [];
+          const strictDepth = progress < 0.5;
           for (const outline of countryOutlines) {
-            drawBlendedLine(outline, view, {
-              color: 'rgba(160, 195, 240, ALPHA)',
-              lineWidth: 1.0,
-              frontAlpha: otherAlpha,
-              backAlpha: 0,
-              drawBack: false,
-              strictSphereDepth: progress < 0.5
-            });
+            _collectBlendedSegments(outline, view, { frontAlpha: otherAlpha, backAlpha: 0, strictSphereDepth: strictDepth }, otherFrontSegs, []);
           }
+          ctx.strokeStyle = `rgba(160, 195, 240, ${otherAlpha.toFixed(3)})`;
+          ctx.lineWidth = 1.0;
+          ctx.beginPath();
+          for (const seg of otherFrontSegs) {
+            if (seg.length < 2) continue;
+            ctx.moveTo(seg[0].x, seg[0].y);
+            for (let i = 1; i < seg.length; i++) ctx.lineTo(seg[i].x, seg[i].y);
+          }
+          ctx.stroke();
         }
 
         // China — always present, emphasized as we flatten
@@ -2467,6 +2632,14 @@ mountAppShell(appRoot);
         progress = actualProgress;
         requestAnimationFrame(draw);
       }
+
+      // Resume rendering when page becomes visible again
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) {
+          lastFrameTime = performance.now();
+          requestAnimationFrame(draw);
+        }
+      }, { signal: _signal });
 
       // Start: load data then animate
       loadGeoData().then(() => {

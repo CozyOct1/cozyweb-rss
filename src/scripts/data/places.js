@@ -128,7 +128,6 @@ export const castleCities = [
   { ...focusCity, label: false },
   hefeiCity,
   hangzhouCity,
-  { name: '上海', enName: 'Shanghai', lat: 31.27, lon: 121.52 },
-  { name: '北京通州', enName: 'Tongzhou', lat: 39.90, lon: 116.66 },
-  { name: '通州', enName: 'Tongzhou', lat: 39.90, lon: 116.66 }
+  shanghaiYangpuCity,
+  beijingTongzhouCity
 ];

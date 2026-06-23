@@ -15,23 +15,10 @@ const BLOG_CATEGORIES = [
 
 const BLOG_SOURCE_FILTERS = {
   all: [],
-  1: [
-    { id: 'all', label: '全部' },
-    { id: '36Kr', label: '36Kr' },
-    { id: '其他', label: '其他' }
-  ],
-  2: [
-    { id: 'all', label: '全部' },
-    { id: '其他', label: '其他' }
-  ],
-  3: [
-    { id: 'all', label: '全部' },
-    { id: '其他', label: '其他' }
-  ],
-  0: [
-    { id: 'all', label: '全部' },
-    { id: '其他', label: '其他' }
-  ]
+  1: [{ id: 'all', label: '全部' }],
+  2: [{ id: 'all', label: '全部' }],
+  3: [{ id: 'all', label: '全部' }],
+  0: [{ id: 'all', label: '全部' }]
 };
 
 const BLOG_TAG_FILTERS = {
@@ -268,12 +255,10 @@ function sanitizeArticleContent(content, article) {
     if (tagName === 'IMG') {
       const src = node.getAttribute('src') || node.getAttribute('data-src') || '';
       if (!/^https?:\/\//i.test(src)) return document.createTextNode('');
-      if (/^https?:\/\//i.test(src)) {
-        element.setAttribute('src', src);
-        element.setAttribute('alt', node.getAttribute('alt') || '');
-        element.setAttribute('loading', 'lazy');
-        element.setAttribute('referrerpolicy', 'no-referrer');
-      }
+      element.setAttribute('src', src);
+      element.setAttribute('alt', node.getAttribute('alt') || '');
+      element.setAttribute('loading', 'lazy');
+      element.setAttribute('referrerpolicy', 'no-referrer');
     }
 
     node.childNodes.forEach(child => element.appendChild(cleanNode(child)));
@@ -490,18 +475,47 @@ function renderBlogPagination(currentPage, totalItems, pageSize = BLOG_PAGE_SIZE
   if (totalPages <= 1) return '';
 
   const current = Math.min(Math.max(Number(currentPage) || 1, 1), totalPages);
-  const pages = Array.from({ length: totalPages }, (_, index) => index + 1);
   const start = (current - 1) * pageSize + 1;
   const end = Math.min(current * pageSize, totalItems);
+
+  const MAX_VISIBLE = 7;
+
+  function computeVisiblePages(total, cur) {
+    if (total <= MAX_VISIBLE) {
+      return Array.from({ length: total }, (_, i) => i + 1);
+    }
+    const pages = [1];
+    const rangeStart = Math.max(2, cur - 1);
+    const rangeEnd = Math.min(total - 1, cur + 1);
+    if (rangeStart > 2) pages.push('...');
+    for (let i = rangeStart; i <= rangeEnd; i++) pages.push(i);
+    if (rangeEnd < total - 1) pages.push('...');
+    pages.push(total);
+    return pages;
+  }
+
+  const visiblePages = computeVisiblePages(totalPages, current);
+
+  const buttonsHtml = visiblePages.map(item => {
+    if (item === '...') {
+      return `<span class="blog-pagination-ellipsis">...</span>`;
+    }
+    return `<button class="blog-pagination-button${item === current ? ' active' : ''}" data-page="${item}" type="button" ${item === current ? 'aria-current="page"' : ''}>${item}</button>`;
+  }).join('');
 
   return `
     <div class="blog-pagination-summary">${start}-${end} / ${totalItems}</div>
     <div class="blog-pagination-controls">
       <button class="blog-pagination-button" data-page="${current - 1}" type="button" ${current === 1 ? 'disabled' : ''}>上一页</button>
-      ${pages.map(page => `
-        <button class="blog-pagination-button${page === current ? ' active' : ''}" data-page="${page}" type="button" ${page === current ? 'aria-current="page"' : ''}>${page}</button>
-      `).join('')}
+      ${buttonsHtml}
       <button class="blog-pagination-button" data-page="${current + 1}" type="button" ${current === totalPages ? 'disabled' : ''}>下一页</button>
+      ${totalPages > MAX_VISIBLE ? `
+      <div class="blog-pagination-jump">
+        <span class="blog-pagination-jump-label">跳至</span>
+        <input class="blog-pagination-jump-input" id="blog-page-jump-input" type="number" min="1" max="${totalPages}" placeholder="页码" aria-label="Jump to page">
+        <button class="blog-pagination-jump-button" id="blog-page-jump-button" type="button">跳转</button>
+      </div>
+      ` : ''}
     </div>
   `;
 }
@@ -551,4 +565,4 @@ export function renderBlogPage() {
   `;
 }
 
-export { BLOG_CATEGORIES, BLOG_HEADER_COPY, BLOG_SOURCE_FILTERS, BLOG_TAG_FILTERS, BLOG_PAGE_SIZE, CATEGORY_NAMES, normalizeArticle, renderBlogArticleDetail, renderBlogCards, renderBlogPagination };
+export { BLOG_HEADER_COPY, BLOG_SOURCE_FILTERS, BLOG_TAG_FILTERS, BLOG_PAGE_SIZE, CATEGORY_NAMES, normalizeArticle, renderBlogArticleDetail, renderBlogCards, renderBlogPagination };

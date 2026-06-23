@@ -18,12 +18,7 @@ CATEGORY_NAMES = {
 }
 
 
-def project_root() -> Path:
-    return Path(__file__).resolve().parents[2]
-
-
-def default_db_path() -> Path:
-    return project_root() / "src" / "crawler" / "data" / "daily_report.sqlite3"
+from daily_report_utils import default_db_path, project_root
 
 
 def default_output_path() -> Path:
@@ -46,8 +41,7 @@ def detail_filename(report_code: str) -> str:
 
 def reset_details_dir(details_dir: Path) -> None:
     details_dir.mkdir(parents=True, exist_ok=True)
-    for path in details_dir.glob("*.json"):
-        path.unlink()
+    # No longer deletes all files upfront — old files are cleaned after writing new ones
 
 
 def export_rows(db_path: Path, details_dir: Path | None = None) -> list[dict[str, object]]:
@@ -71,6 +65,7 @@ def export_rows(db_path: Path, details_dir: Path | None = None) -> list[dict[str
     finally:
         conn.close()
 
+    written_filenames: set[str] = set()
     articles: list[dict[str, object]] = []
     for row in rows:
         category_id = int(row["category_id"] or 0)
@@ -99,9 +94,14 @@ def export_rows(db_path: Path, details_dir: Path | None = None) -> list[dict[str
         detail_path = details_dir / detail_filename(report_code)
         detail_path.write_text(json.dumps(detail, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         detail_path.chmod(0o644)
+        written_filenames.add(detail_path.name)
         articles.append(
             article
         )
+    # Atomic cleanup: remove old files not in the current export set
+    for old_path in details_dir.glob("*.json"):
+        if old_path.name not in written_filenames:
+            old_path.unlink()
     return articles
 
 

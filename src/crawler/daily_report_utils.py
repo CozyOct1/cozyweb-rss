@@ -12,6 +12,14 @@ from urllib.parse import quote, urlparse, urlunparse
 from urllib.request import Request, urlopen
 
 
+def project_root() -> Path:
+    return Path(__file__).resolve().parents[2]
+
+
+def default_db_path() -> Path:
+    return project_root() / "src" / "crawler" / "data" / "daily_report.sqlite3"
+
+
 def build_report_code(create_date: str, category_id: int, source_key: str) -> str:
     date_part = create_date[:10].replace("-", "")
     digest = hashlib.sha256(source_key.encode("utf-8")).hexdigest()[:8].upper()
