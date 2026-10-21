@@ -38,6 +38,7 @@
       z-index: 1;
       cursor: grab;
       touch-action: pan-y;
+      will-change: transform;
     }
 
     #globe-canvas:active {
@@ -54,5 +55,6 @@
     }
 
     #page-1 {
-      pointer-events: auto;
+      pointer-events: none;
+      z-index: 10;
     }

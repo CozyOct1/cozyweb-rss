@@ -1,5 +1,4 @@
 import { zhTranslations } from './data/i18n.js';
-import { BLOG_HEADER_COPY, BLOG_PAGE_SIZE, BLOG_SOURCE_FILTERS, BLOG_TAG_FILTERS, normalizeArticle, renderBlogArticleDetail, renderBlogCards, renderBlogPagination } from './pages/blog-page.js';
 import {
   beijingTongzhouCity,
   castleCities,
@@ -68,77 +67,54 @@ mountAppShell(appRoot);
       const pageDownButton = document.getElementById('page-down-button');
       const pageNavLabel = document.getElementById('page-nav-label');
       const languageSwitcher = document.querySelector('.language-switcher');
-      const aboutActionButton = document.getElementById('about-action-button');
-      const blogActionButton = document.getElementById('blog-action-button');
+
       const langZhButton = document.getElementById('lang-zh-button');
       const langEnButton = document.getElementById('lang-en-button');
-
-      // ===== Blog transition state =====
-      let isInBlogMode = false;
-      const blogPage = document.getElementById('blog-page');
-      const blogBackButton = document.getElementById('blog-back-button');
-
-      function setBlogNavigationLock(locked) {
-        document.body.classList.toggle('blog-mode-active', locked);
-        [pageUpButton, pageDownButton, pageNavLabel, languageSwitcher].forEach((el) => {
-          if (!el) return;
-          el.hidden = locked;
-          el.setAttribute('aria-hidden', locked ? 'true' : 'false');
-        });
-      }
-
-      function enterBlogMode() {
-        if (isInBlogMode) return;
-        isInBlogMode = true;
-        setBlogNavigationLock(true);
-
-        // Phase 1: Blog button glow (0-150ms)
-        if (blogActionButton) blogActionButton.classList.add('blog-activating');
-
-        // Phase 2: Content overlay exit (120-400ms)
-        if (contentOverlay) contentOverlay.classList.add('blog-exiting');
-        if (dragHintEl) dragHintEl.classList.add('hidden');
-
-        // Phase 3: Globe canvas zoom + blur (180-650ms)
-        // Small delay so button glow is visible first
-        setTimeout(() => {
-          canvas.classList.add('blog-transition');
-        }, 150);
-
-        // Phase 4: Activate blog page (450ms)
-        setTimeout(() => {
-          if (blogPage) blogPage.classList.add('blog-active');
-        }, 450);
-
-        // Phase 5: Remove button glow after animation completes
-        setTimeout(() => {
-          if (blogActionButton) blogActionButton.classList.remove('blog-activating');
-        }, 800);
-      }
-
-      function exitBlogMode() {
-        if (!isInBlogMode) return;
-        isInBlogMode = false;
-        setBlogNavigationLock(false);
-
-        // Remove blog active state first
-        if (blogPage) blogPage.classList.remove('blog-active');
-
-        // Return globe canvas to normal
-        canvas.classList.remove('blog-transition');
-        canvas.classList.add('blog-returning');
-        setTimeout(() => canvas.classList.remove('blog-returning'), 600);
-
-        // Return content overlay
-        if (contentOverlay) {
-          contentOverlay.classList.remove('blog-exiting');
-          contentOverlay.classList.add('blog-returning');
-          setTimeout(() => contentOverlay.classList.remove('blog-returning'), 700);
-        }
-
-      }
-
       let width, height;
+
+      // ===== Portfolio popover state =====
+      let portfolioOpen = false;
+      const portfolioTrigger = document.getElementById('portfolio-trigger');
+      const portfolioPopover = document.getElementById('portfolio-popover');
+
+      function openPortfolio() {
+        if (portfolioOpen) return;
+        portfolioOpen = true;
+        portfolioPopover.classList.add('visible');
+        portfolioTrigger.classList.add('active');
+      }
+
+      function closePortfolio() {
+        if (!portfolioOpen) return;
+        portfolioOpen = false;
+        portfolioPopover.classList.remove('visible');
+        portfolioTrigger.classList.remove('active');
+      }
+
+      function togglePortfolio() {
+        portfolioOpen ? closePortfolio() : openPortfolio();
+      }
+
+      if (portfolioTrigger) {
+        portfolioTrigger.addEventListener('click', (e) => {
+          e.stopPropagation();
+          togglePortfolio();
+        }, { signal: _signal });
+      }
+
+      // Close portfolio when clicking outside the popover and trigger
+      document.addEventListener('pointerdown', (e) => {
+        if (!portfolioOpen) return;
+        if (e.target.closest('#portfolio-popover') || e.target.closest('#portfolio-trigger')) return;
+        closePortfolio();
+      }, { signal: _signal });
+
+      // Prevent clicks inside popover from closing it
+      if (portfolioPopover) {
+        portfolioPopover.addEventListener('click', (e) => {
+          e.stopPropagation();
+        }, { signal: _signal });
+      }
 
       // ===== Globe state =====
       const INITIAL_ROTATION = (105 * Math.PI) / 180; // Center on China (~105°E)
@@ -194,13 +170,16 @@ mountAppShell(appRoot);
       let progress = 0;
       let targetProgress = 0;
       let lastFrameTime = performance.now();
-      const PROGRESS_DAMPING = 3.8;
-      const JOURNEY_PROGRESS_DAMPING = 0.95;
-      const RETURN_GLOBE_DAMPING = 1.85;
+      const PROGRESS_DAMPING = 5.5;
+      const JOURNEY_PROGRESS_DAMPING = 2.8;
+      const RETURN_GLOBE_DAMPING = 4.0;
       let transitionDirection = 0;
       let travelFromPage = 0;
       let travelToPage = 0;
       let isReturningToGlobe = false;
+
+      // Frame throttle: skip every other frame when stable on map pages to reduce GPU load
+      let _frameSkipCounter = 0;
 
       // Easing for animation curve
       const smootherStep = (t) => t * t * t * (t * (t * 6 - 15) + 10);
@@ -311,7 +290,7 @@ mountAppShell(appRoot);
       function onPointerDown(e) {
         if (progress > 0.05) return; // disable drag on map page
         // Don't start drag if clicking on interactive UI.
-        if (e.target.closest('.social-icon, .place-dialog, .home-action-button')) return;
+        if (e.target.closest('.social-icon, .place-dialog, .home-action-button, .portfolio-trigger, .portfolio-popover')) return;
         isDragging = true;
         const p = getEventPoint(e);
         lastPointerX = p.x;
@@ -360,6 +339,9 @@ mountAppShell(appRoot);
       let npcDialogIndex = -1; // -1 = blank bubble, 0+ = dialog messages
       let npcDialogAlpha = 0;
       let npcDialogTargetAlpha = 1;
+      // Track which chat DOM has been rendered to avoid redundant rebuilds
+      let lastRenderedChatKey = null;
+      let lastRenderedChatLength = -1;
       function getActiveDialogMessages() {
         return places[Math.max(0, visualPage - 1)]?.messages || places[0].messages;
       }
@@ -408,6 +390,12 @@ mountAppShell(appRoot);
         chat.detail.style.zIndex = isActivePage ? '60' : '0';
         if (!isActivePage) return;
 
+        // Skip DOM rebuild if chat content hasn't changed
+        const chatKey = chat.detail.id;
+        if (chatKey === lastRenderedChatKey && chat.chatMessages.length === lastRenderedChatLength) {
+          return;
+        }
+
         chat.log.replaceChildren();
         if (chat.chatMessages.length === 0) {
           chat.chatMessages.push({ role: 'npc', text: chat.intro });
@@ -422,10 +410,20 @@ mountAppShell(appRoot);
         chat.send.classList.toggle('is-disabled', !nextDialog);
         chat.send.setAttribute('aria-disabled', nextDialog ? 'false' : 'true');
         chat.log.scrollTop = chat.log.scrollHeight;
+
+        lastRenderedChatKey = chatKey;
+        lastRenderedChatLength = chat.chatMessages.length;
       }
 
       function renderPlaceChats() {
         for (const chat of Object.values(placeChats)) renderPlaceChat(chat);
+      }
+
+      function forceRenderPlaceChat(chat) {
+        // Force rebuild ignoring cache (used after language change or sending a question)
+        lastRenderedChatKey = null;
+        lastRenderedChatLength = -1;
+        renderPlaceChat(chat);
       }
 
       function sendPlaceQuestion(chat) {
@@ -435,7 +433,7 @@ mountAppShell(appRoot);
         chat.chatMessages.push({ role: 'npc', text: dialog.detailA });
         npcDialogIndex = chat.nextQuestionIndex;
         chat.nextQuestionIndex++;
-        renderPlaceChat(chat);
+        forceRenderPlaceChat(chat);
       }
 
       function resetPlaceChat(chat) {
@@ -443,7 +441,7 @@ mountAppShell(appRoot);
         chat.nextQuestionIndex = 0;
         npcDialogIndex = -1;
         npcDialogAlpha = 0;
-        renderPlaceChat(chat);
+        forceRenderPlaceChat(chat);
       }
 
       function resetPlaceChatForPage(page) {
@@ -469,6 +467,9 @@ mountAppShell(appRoot);
         if (loaderText && loadingProgress < 100) loaderText.textContent = tr('Initializing');
         if (langZhButton) langZhButton.classList.toggle('active', currentLang === 'zh');
         if (langEnButton) langEnButton.classList.toggle('active', currentLang === 'en');
+        // Force re-render all chats after language change
+        lastRenderedChatKey = null;
+        lastRenderedChatLength = -1;
         renderPlaceChats();
       }
 
@@ -500,9 +501,24 @@ mountAppShell(appRoot);
         }
       }, { capture: true, signal: _signal });
 
+      // Cache last updatePageUI state to skip redundant DOM writes
+      let _lastUIVisualPage = -1;
+      let _lastUIIsReturning = false;
+      let _lastUITransitionDir = 0;
+      let _lastUICurrentPage = -1;
+
       function updatePageUI() {
-        // Blog mode has its own UI management
-        if (isInBlogMode) return;
+        // Skip if state hasn't actually changed (except for npcDialog reset)
+        const stateChanged = visualPage !== _lastUIVisualPage
+          || isReturningToGlobe !== _lastUIIsReturning
+          || transitionDirection !== _lastUITransitionDir
+          || currentPage !== _lastUICurrentPage;
+        if (!stateChanged) return;
+        _lastUIVisualPage = visualPage;
+        _lastUIIsReturning = isReturningToGlobe;
+        _lastUITransitionDir = transitionDirection;
+        _lastUICurrentPage = currentPage;
+
         if (pageNavLabel) pageNavLabel.textContent = String(currentPage + 1).padStart(2, '0');
 
         const isGlobe = visualPage === 0;
@@ -527,12 +543,17 @@ mountAppShell(appRoot);
           npcDialogIndex = -1;
           npcDialogAlpha = 0;
           updateOriginDetail();
+          // Show portfolio trigger on globe view
+          if (portfolioTrigger) portfolioTrigger.style.display = '';
         } else {
           contentOverlay.style.opacity = '0';
           contentOverlay.style.transform = 'translateY(-18px)';
           if (dragHintEl) dragHintEl.style.opacity = '0';
 
           canvas.style.cursor = 'pointer';
+          // Hide portfolio when leaving globe view
+          closePortfolio();
+          if (portfolioTrigger) portfolioTrigger.style.display = 'none';
 
           if (isReturningToGlobe) {
             mapOverlay.classList.remove('exiting');
@@ -578,6 +599,8 @@ mountAppShell(appRoot);
         npcDialogIndex = -1;
         npcDialogAlpha = 0;
         resetPlaceChatForPage(currentPage);
+        // Close portfolio when navigating away from globe
+        closePortfolio();
         if (transitionDirection > 0) visualPage = currentPage;
         updatePageUI();
       }
@@ -593,7 +616,6 @@ mountAppShell(appRoot);
       if (pageUpButton) {
         pageUpButton.addEventListener('click', (e) => {
           e.preventDefault();
-          if (isInBlogMode) return;
           goToPage(currentPage - 1);
         }, { signal: _signal });
       }
@@ -601,520 +623,15 @@ mountAppShell(appRoot);
       if (pageDownButton) {
         pageDownButton.addEventListener('click', (e) => {
           e.preventDefault();
-          if (isInBlogMode) return;
           goToNextPage();
         }, { signal: _signal });
       }
 
-      if (aboutActionButton) {
-        let lastAboutActionTime = 0;
-        const handleAboutAction = (e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          const now = performance.now();
-          if (now - lastAboutActionTime < 300) return;
-          lastAboutActionTime = now;
-          goToPage(1);
-        };
-        aboutActionButton.addEventListener('click', handleAboutAction, { signal: _signal });
 
-        document.addEventListener('pointerdown', (e) => {
-          if (currentPage !== 0) return;
-          const rect = aboutActionButton.getBoundingClientRect();
-          const isInside = e.clientX >= rect.left && e.clientX <= rect.right &&
-            e.clientY >= rect.top && e.clientY <= rect.bottom;
-          if (!isInside) return;
-          handleAboutAction(e);
-        }, { capture: true, signal: _signal });
-      }
       if (langZhButton) langZhButton.addEventListener('click', () => setLanguage('zh'), { signal: _signal });
       if (langEnButton) langEnButton.addEventListener('click', () => setLanguage('en'), { signal: _signal });
-      if (blogActionButton) {
-        let lastBlogActionTime = 0;
-        const handleBlogAction = (e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          const now = performance.now();
-          if (now - lastBlogActionTime < 300) return;
-          lastBlogActionTime = now;
-          enterBlogMode();
-        };
-        blogActionButton.addEventListener('click', handleBlogAction, { signal: _signal });
-        document.addEventListener('pointerdown', (e) => {
-          if (isInBlogMode || currentPage !== 0) return;
-          const rect = blogActionButton.getBoundingClientRect();
-          const isInside = e.clientX >= rect.left && e.clientX <= rect.right &&
-            e.clientY >= rect.top && e.clientY <= rect.bottom;
-          if (!isInside) return;
-          handleBlogAction(e);
-        }, { capture: true, signal: _signal });
-      }
-      if (blogBackButton) {
-        blogBackButton.addEventListener('click', () => exitBlogMode(), { signal: _signal });
-      }
-      // Blog category filtering
-      const blogSourceFilter = document.getElementById('blog-source-filter');
-      const blogTagRail = document.getElementById('blog-tag-rail');
-      const blogHeader = document.querySelector('.blog-content-toolbar');
-      const blogCategoryHeader = document.getElementById('blog-category-header');
-      const blogListView = document.getElementById('blog-list-view');
-      const blogDetailView = document.getElementById('blog-detail-view');
-      const blogMain = document.querySelector('.blog-main');
-      const blogArticleScroll = document.querySelector('.blog-article-scroll');
-      const blogArticles = document.getElementById('blog-articles');
-      const blogPagination = document.getElementById('blog-pagination');
-      const blogPageJumpInput = document.getElementById('blog-page-jump-input');
-      let activeBlogCategoryId = 'all';
-      let activeBlogSource = 'all';
-      let activeBlogPage = 1;
-      let allBlogArticles = [];
-      let activeBlogDetailRequestId = 0;
-      const blogDetailCache = new Map();
-      const BLOG_DETAIL_CACHE_MAX = 50;
-      function blogDetailCacheSet(key, value) {
-        blogDetailCache.set(key, value);
-        if (blogDetailCache.size > BLOG_DETAIL_CACHE_MAX) {
-          const oldest = blogDetailCache.keys().next().value;
-          blogDetailCache.delete(oldest);
-        }
-      }
-      const activeBlogTags = new Set();
 
-      if (blogPageJumpInput) {
-        blogPageJumpInput.addEventListener('keydown', (e) => {
-          if (e.key !== 'Enter') return;
-          const jumpPage = Number(blogPageJumpInput.value);
-          if (!Number.isFinite(jumpPage) || jumpPage < 1) return;
-          const totalFiltered = getFilteredBlogArticles().length;
-          const totalPages = Math.ceil(totalFiltered / BLOG_PAGE_SIZE);
-          activeBlogPage = Math.min(jumpPage, Math.max(1, totalPages));
-          renderBlogArticlePage();
-          blogArticleScroll?.scrollTo({ top: 0, behavior: 'smooth' });
-        }, { signal: _signal });
-      }
-
-      function resetBlogFilterIndexes() {
-        BLOG_SOURCE_FILTERS.all = [];
-        ['1', '2', '3', '0'].forEach(categoryId => {
-          BLOG_SOURCE_FILTERS[categoryId] = [
-            { id: 'all', label: '全部' },
-            { id: '其他', label: '其他' }
-          ];
-        });
-        for (const categoryId of Object.keys(BLOG_TAG_FILTERS)) {
-          BLOG_TAG_FILTERS[categoryId] = [];
-        }
-        BLOG_TAG_FILTERS.all = [];
-      }
-
-      function rebuildBlogFilterIndexes(articles) {
-        resetBlogFilterIndexes();
-        const sourceCountsByCategory = new Map();
-        const tagCountsByCategory = new Map();
-
-        articles.forEach(article => {
-          const categoryId = String(article.categoryId);
-          if (!sourceCountsByCategory.has(categoryId)) sourceCountsByCategory.set(categoryId, new Map());
-          if (!tagCountsByCategory.has(categoryId)) tagCountsByCategory.set(categoryId, new Map());
-
-          const sourceCounts = sourceCountsByCategory.get(categoryId);
-          const sourceKey = article.sourceSite || '其他';
-          sourceCounts.set(sourceKey, (sourceCounts.get(sourceKey) || 0) + 1);
-
-          const tagCounts = tagCountsByCategory.get(categoryId);
-          article.tags.forEach(tag => {
-            tagCounts.set(tag, (tagCounts.get(tag) || 0) + 1);
-          });
-        });
-
-        sourceCountsByCategory.forEach((sourceCounts, categoryId) => {
-          const total = articles.filter(a => String(a.categoryId) === categoryId).length;
-          BLOG_SOURCE_FILTERS[categoryId] = [
-            { id: 'all', label: `全部`, count: total },
-            ...Array.from(sourceCounts.entries())
-              .filter(([source]) => source !== '其他')
-              .map(([source, count]) => ({ id: source, label: source, count }))
-              .sort((a, b) => b.count - a.count)
-          ];
-          if (!sourceCounts.has('其他')) {
-            BLOG_SOURCE_FILTERS[categoryId].push({ id: '其他', label: '其他', count: 0 });
-          } else {
-            BLOG_SOURCE_FILTERS[categoryId].push({ id: '其他', label: '其他', count: sourceCounts.get('其他') });
-          }
-        });
-
-        tagCountsByCategory.forEach((tagCounts, categoryId) => {
-          BLOG_TAG_FILTERS[categoryId] = Array.from(tagCounts.entries())
-            .map(([tag, count]) => ({ id: tag, label: tag, count }))
-            .sort((a, b) => b.count - a.count)
-            .slice(0, 30);
-        });
-      }
-
-      function getBlogArticleSortTime(article) {
-        const createdTime = Date.parse(article.createdAt || '');
-        if (Number.isFinite(createdTime)) return createdTime;
-        const dateTime = Date.parse(article.date || '');
-        if (Number.isFinite(dateTime)) return dateTime;
-        return 0;
-      }
-
-      function updateBlogHeaderState() {
-        const hasSourceFilter = blogSourceFilter?.classList.contains('visible');
-        if (blogHeader) blogHeader.classList.toggle('has-filter-panel', Boolean(hasSourceFilter));
-      }
-
-      function updateBlogCategoryHeader(categoryId) {
-        if (!blogCategoryHeader) return;
-        const copy = BLOG_HEADER_COPY[categoryId] || BLOG_HEADER_COPY.all;
-        blogCategoryHeader.innerHTML = `
-          <h2 class="blog-category-header-title">${copy.title}</h2>
-          <p class="blog-category-header-description">${copy.description}</p>
-        `;
-      }
-
-      function renderBlogSourceFilter(categoryId) {
-        if (!blogSourceFilter) return;
-        const options = BLOG_SOURCE_FILTERS[categoryId] || [];
-        activeBlogSource = 'all';
-        blogSourceFilter.innerHTML = options.map((option, index) => {
-          const activeClass = index === 0 ? ' active' : '';
-          const countLabel = option.count !== undefined ? `${option.label}(${option.count})` : option.label;
-          return `<button class="blog-source-item${activeClass}" data-source-site="${option.id}" type="button">${countLabel}</button>`;
-        }).join('');
-        blogSourceFilter.classList.toggle('visible', options.length > 0);
-        updateBlogHeaderState();
-      }
-
-      function renderBlogTagRail(categoryId) {
-        if (!blogTagRail) return;
-        const tags = BLOG_TAG_FILTERS[categoryId] || [];
-        activeBlogTags.clear();
-        blogTagRail.innerHTML = `
-          <div class="blog-tag-rail-title">热门标签</div>
-          <div class="blog-tag-wall">
-            ${tags.map(tag => {
-              const tagId = tag.id || tag;
-              const tagLabel = tag.count !== undefined ? `${tag.label || tagId}(${tag.count})` : tagId;
-              return `<button class="blog-tag-chip" data-tag="${tagId}" type="button">${tagLabel}</button>`;
-            }).join('')}
-          </div>
-        `;
-        blogTagRail.classList.toggle('visible', tags.length > 0);
-      }
-
-      function computeAndRenderTagsForSource(categoryId, sourceId) {
-        if (!blogTagRail) return;
-        const baseArticles = categoryId === 'all'
-          ? allBlogArticles
-          : allBlogArticles.filter(a => String(a.categoryId) === categoryId);
-        const filtered = sourceId === 'all'
-          ? baseArticles
-          : baseArticles.filter(a => (a.sourceSite || '其他') === sourceId);
-
-        const tagCounts = new Map();
-        filtered.forEach(article => {
-          article.tags.forEach(tag => {
-            tagCounts.set(tag, (tagCounts.get(tag) || 0) + 1);
-          });
-        });
-
-        const tags = Array.from(tagCounts.entries())
-          .map(([tag, count]) => ({ id: tag, label: tag, count }))
-          .sort((a, b) => b.count - a.count)
-          .slice(0, 30);
-
-        activeBlogTags.clear();
-        blogTagRail.innerHTML = `
-          <div class="blog-tag-rail-title">热门标签</div>
-          <div class="blog-tag-wall">
-            ${tags.map(tag => `<button class="blog-tag-chip" data-tag="${tag.id}" type="button">${tag.label}(${tag.count})</button>`).join('')}
-          </div>
-        `;
-        blogTagRail.classList.toggle('visible', tags.length > 0);
-      }
-
-      function updateBlogLayoutMode(categoryId) {
-        const isOverview = categoryId === 'all';
-        blogMain?.classList.toggle('blog-main-overview', isOverview);
-        blogArticles?.classList.toggle('blog-articles-overview', isOverview);
-      }
-
-      async function loadBlogArticles() {
-        if (!blogArticles) return;
-        try {
-          const resp = await fetch('/assets/data/daily-report.json', { cache: 'default' });
-          if (!resp.ok) throw new Error(`daily-report.json responded ${resp.status}`);
-          const data = await resp.json();
-          const rawArticles = Array.isArray(data) ? data : data.articles;
-          allBlogArticles = (rawArticles || [])
-            .map(normalizeArticle)
-            .sort((a, b) => getBlogArticleSortTime(b) - getBlogArticleSortTime(a));
-          invalidateFilteredBlogCache();
-          rebuildBlogFilterIndexes(allBlogArticles);
-          renderBlogSourceFilter(activeBlogCategoryId);
-          renderBlogTagRail(activeBlogCategoryId);
-          updateBlogCategoryHeader(activeBlogCategoryId);
-          updateBlogLayoutMode(activeBlogCategoryId);
-          applyBlogFilters();
-        } catch (error) {
-          console.warn('Failed to load daily report data', error);
-          blogArticles.innerHTML = '<div class="blog-empty-state">日报数据加载失败</div>';
-          if (blogPagination) blogPagination.innerHTML = '';
-        }
-      }
-
-      let _filteredBlogCache = null;
-      let _filteredBlogCacheKey = '';
-      function getFilteredBlogArticles() {
-        const cacheKey = `${activeBlogCategoryId}|${activeBlogSource}|${Array.from(activeBlogTags).sort().join(',')}`;
-        if (_filteredBlogCache && _filteredBlogCacheKey === cacheKey) return _filteredBlogCache;
-        const result = allBlogArticles.filter(article => {
-          const categoryMatches = activeBlogCategoryId === 'all' || String(article.categoryId) === activeBlogCategoryId;
-          const sourceMatches = activeBlogSource === 'all' || article.sourceSite === activeBlogSource;
-          const tagMatches = activeBlogTags.size === 0 || article.tags.some(tag => activeBlogTags.has(tag));
-          return categoryMatches && sourceMatches && tagMatches;
-        });
-        _filteredBlogCache = result;
-        _filteredBlogCacheKey = cacheKey;
-        return result;
-      }
-
-      function invalidateFilteredBlogCache() {
-        _filteredBlogCache = null;
-        _filteredBlogCacheKey = '';
-      }
-
-      function renderBlogArticlePage() {
-        if (!blogArticles) return;
-        const filteredArticles = getFilteredBlogArticles();
-        const totalPages = Math.ceil(filteredArticles.length / BLOG_PAGE_SIZE);
-        activeBlogPage = Math.min(Math.max(activeBlogPage, 1), Math.max(totalPages, 1));
-
-        if (filteredArticles.length === 0) {
-          blogArticles.innerHTML = '<div class="blog-empty-state">暂无日报内容</div>';
-          if (blogPagination) blogPagination.innerHTML = '';
-          return;
-        }
-
-        const start = (activeBlogPage - 1) * BLOG_PAGE_SIZE;
-        const currentArticles = filteredArticles.slice(start, start + BLOG_PAGE_SIZE);
-        blogArticles.innerHTML = renderBlogCards(currentArticles, activeBlogCategoryId === 'all');
-        if (blogPagination) {
-          blogPagination.innerHTML = renderBlogPagination(activeBlogPage, filteredArticles.length, BLOG_PAGE_SIZE);
-        }
-      }
-
-      function getBlogArticleIndex(articleId) {
-        return allBlogArticles.findIndex(article => String(article.id) === String(articleId));
-      }
-
-      function getRelatedBlogArticles(article) {
-        const seen = new Set();
-        const result = [];
-        const addUnique = (item) => {
-          const id = String(item.id);
-          if (id === String(article.id) || seen.has(id)) return;
-          seen.add(id);
-          result.push(item);
-        };
-        for (const item of allBlogArticles) {
-          if (item.categoryId === article.categoryId) addUnique(item);
-        }
-        for (const item of allBlogArticles) {
-          addUnique(item);
-          if (result.length >= 3) break;
-        }
-        return result.slice(0, 3);
-      }
-
-      function getBlogArticleDetailUrl(article) {
-        if (article.contentUrl) return article.contentUrl;
-        if (article.reportCode) return `/assets/data/daily-reports/${article.reportCode}.json`;
-        return '';
-      }
-
-      async function loadBlogArticleDetail(article) {
-        const detailUrl = getBlogArticleDetailUrl(article);
-        if (!detailUrl) return article;
-        if (blogDetailCache.has(detailUrl)) return blogDetailCache.get(detailUrl);
-
-        const resp = await fetch(detailUrl, { cache: 'default' });
-        if (!resp.ok) throw new Error(`${detailUrl} responded ${resp.status}`);
-        const detail = normalizeArticle(await resp.json());
-        const merged = { ...article, ...detail };
-        blogDetailCacheSet(detailUrl, merged);
-        return merged;
-      }
-
-      function renderBlogDetailLoading(article) {
-        return `
-          <article class="blog-detail-page">
-            <button class="blog-detail-back" type="button" data-blog-detail-back>← 返回列表</button>
-            <div class="blog-empty-state">正在加载正文...</div>
-          </article>
-        `;
-      }
-
-      async function openBlogArticleDetail(articleId) {
-        if (!blogListView || !blogDetailView) return;
-        const articleIndex = getBlogArticleIndex(articleId);
-        if (articleIndex < 0) return;
-        const article = allBlogArticles[articleIndex];
-        const previousArticle = allBlogArticles[articleIndex - 1] || null;
-        const nextArticle = allBlogArticles[articleIndex + 1] || null;
-        const requestId = ++activeBlogDetailRequestId;
-        blogDetailView.innerHTML = renderBlogDetailLoading(article);
-        blogListView.hidden = true;
-        blogDetailView.hidden = false;
-        blogDetailView.scrollTo({ top: 0, behavior: 'instant' });
-        document.getElementById('blog-page')?.classList.add('blog-detail-active');
-
-        try {
-          const detailArticle = await loadBlogArticleDetail(article);
-          if (requestId !== activeBlogDetailRequestId) return;
-          blogDetailView.innerHTML = renderBlogArticleDetail(
-            detailArticle,
-            getRelatedBlogArticles(article),
-            previousArticle,
-            nextArticle
-          );
-        } catch (error) {
-          console.warn('Failed to load daily report detail', error);
-          if (requestId !== activeBlogDetailRequestId) return;
-          blogDetailView.innerHTML = renderBlogArticleDetail(
-            article,
-            getRelatedBlogArticles(article),
-            previousArticle,
-            nextArticle
-          );
-        }
-      }
-
-      function closeBlogArticleDetail() {
-        if (!blogListView || !blogDetailView) return;
-        activeBlogDetailRequestId += 1;
-        blogDetailView.hidden = true;
-        blogDetailView.innerHTML = '';
-        blogListView.hidden = false;
-        document.getElementById('blog-page')?.classList.remove('blog-detail-active');
-      }
-
-      function applyBlogFilters() {
-        invalidateFilteredBlogCache();
-        activeBlogPage = 1;
-        renderBlogArticlePage();
-      }
-
-      renderBlogTagRail('all');
-      updateBlogCategoryHeader('all');
-      updateBlogLayoutMode('all');
-      loadBlogArticles();
-
-      document.addEventListener('click', (e) => {
-        const catButton = e.target.closest('.blog-category-item');
-        const sourceButton = e.target.closest('.blog-source-item');
-        const tagButton = e.target.closest('.blog-tag-chip');
-        const pageButton = e.target.closest('.blog-pagination-button');
-        const jumpButton = e.target.closest('#blog-page-jump-button');
-        const detailBackButton = e.target.closest('[data-blog-detail-back]');
-        const detailArticleButton = e.target.closest('.blog-detail-related-item[data-article-id], .blog-detail-nav-button[data-article-id]');
-        const detailTocLink = e.target.closest('.blog-detail-toc-link[data-toc-target]');
-        const articleCard = e.target.closest('.blog-card');
-        if (!catButton && !sourceButton && !tagButton && !pageButton && !jumpButton && !detailBackButton && !detailArticleButton && !detailTocLink && !articleCard) return;
-
-        if (detailBackButton) {
-          closeBlogArticleDetail();
-          return;
-        }
-
-        if (detailArticleButton) {
-          openBlogArticleDetail(detailArticleButton.dataset.articleId);
-          return;
-        }
-
-        if (detailTocLink) {
-          e.preventDefault();
-          const target = document.getElementById(detailTocLink.dataset.tocTarget);
-          target?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-          return;
-        }
-
-        if (articleCard) {
-          openBlogArticleDetail(articleCard.dataset.articleId);
-          return;
-        }
-
-        if (tagButton) {
-          const tag = tagButton.dataset.tag;
-          if (activeBlogTags.has(tag)) {
-            activeBlogTags.delete(tag);
-          } else {
-            activeBlogTags.add(tag);
-          }
-          document.querySelectorAll('.blog-tag-chip').forEach(btn => {
-            if (btn.dataset.tag === tag) btn.classList.toggle('active', activeBlogTags.has(tag));
-          });
-          applyBlogFilters();
-          blogArticleScroll?.scrollTo({ top: 0, behavior: 'smooth' });
-          return;
-        }
-
-        if (sourceButton) {
-          activeBlogSource = sourceButton.dataset.sourceSite;
-          document.querySelectorAll('.blog-source-item').forEach(btn => {
-            btn.classList.toggle('active', btn === sourceButton);
-          });
-          computeAndRenderTagsForSource(activeBlogCategoryId, activeBlogSource);
-          applyBlogFilters();
-          blogArticleScroll?.scrollTo({ top: 0, behavior: 'smooth' });
-          return;
-        }
-
-        if (pageButton) {
-          const nextPage = Number(pageButton.dataset.page);
-          if (!Number.isFinite(nextPage) || pageButton.disabled || nextPage === activeBlogPage) return;
-          activeBlogPage = nextPage;
-          renderBlogArticlePage();
-          blogArticleScroll?.scrollTo({ top: 0, behavior: 'smooth' });
-          return;
-        }
-
-        if (jumpButton) {
-          const jumpInput = document.getElementById('blog-page-jump-input');
-          const jumpPage = Number(jumpInput?.value);
-          if (!Number.isFinite(jumpPage) || jumpPage < 1) return;
-          const totalFiltered = getFilteredBlogArticles().length;
-          const totalPages = Math.ceil(totalFiltered / BLOG_PAGE_SIZE);
-          activeBlogPage = Math.min(jumpPage, Math.max(1, totalPages));
-          renderBlogArticlePage();
-          blogArticleScroll?.scrollTo({ top: 0, behavior: 'smooth' });
-          return;
-        }
-
-        const categoryId = catButton.dataset.categoryId;
-        activeBlogCategoryId = categoryId;
-        document.querySelectorAll('.blog-category-item').forEach(btn => {
-          btn.classList.toggle('active', btn === catButton);
-        });
-        activeBlogTags.clear();
-        document.querySelectorAll('.blog-tag-chip.active').forEach(btn => btn.classList.remove('active'));
-        renderBlogSourceFilter(categoryId);
-        renderBlogTagRail(categoryId);
-        updateBlogCategoryHeader(categoryId);
-        updateBlogLayoutMode(categoryId);
-        applyBlogFilters();
-        blogArticleScroll?.scrollTo({ top: 0, behavior: 'smooth' });
-      }, { signal: _signal });
       window.addEventListener('keydown', (e) => {
-        if (isInBlogMode) {
-          if (e.key === 'ArrowDown' || e.key === 'PageDown' || e.key === ' ' ||
-            e.key === 'ArrowUp' || e.key === 'PageUp') {
-            e.preventDefault();
-          }
-          return;
-        }
-
         if (e.key === 'ArrowDown' || e.key === 'PageDown' || e.key === ' ') {
           e.preventDefault();
           goToNextPage();
@@ -1127,13 +644,21 @@ mountAppShell(appRoot);
       applyLanguage();
       updatePageUI();
       // ===== 3D math helpers =====
-      function rotateY(x, y, z, angle) {
-        const cos = Math.cos(angle), sin = Math.sin(angle);
-        return { x: x * cos - z * sin, y, z: x * sin + z * cos };
+      // Precomputed per-frame rotation values to avoid redundant trig calls
+      let _cosRot = 1, _sinRot = 0, _cosTilt = 1, _sinTilt = 0;
+
+      function updateRotationCache() {
+        _cosRot = Math.cos(rotation);
+        _sinRot = Math.sin(rotation);
+        _cosTilt = Math.cos(tilt);
+        _sinTilt = Math.sin(tilt);
       }
-      function rotateX(x, y, z, angle) {
-        const cos = Math.cos(angle), sin = Math.sin(angle);
-        return { x, y: y * cos - z * sin, z: y * sin + z * cos };
+
+      function rotateY(x, y, z) {
+        return { x: x * _cosRot - z * _sinRot, y, z: x * _sinRot + z * _cosRot };
+      }
+      function rotateX(x, y, z) {
+        return { x, y: y * _cosTilt - z * _sinTilt, z: y * _sinTilt + z * _cosTilt };
       }
       function project(x, y, z, cx, cy, radius) {
         const scale = PERSPECTIVE / (PERSPECTIVE + z);
@@ -1155,10 +680,10 @@ mountAppShell(appRoot);
       // - On flat map (progress=1) frontness is forced to 1
       function projectPoint(lat, lon, cx, cy, radius, mapScale, mapCx, mapCy) {
         const t = progress;
-        // Sphere position (rotated by user)
+        // Sphere position (rotated by user) — uses precomputed rotation cache
         const sph = latLonToXYZ(lat, lon);
-        let r = rotateY(sph.x, sph.y, sph.z, rotation);
-        r = rotateX(r.x, r.y, r.z, tilt);
+        let r = rotateY(sph.x, sph.y, sph.z);
+        r = rotateX(r.x, r.y, r.z);
         const sp = project(r.x, r.y, r.z, cx, cy, radius);
         const sphereFrontness = clamp((r.z + 0.1) / 0.4, 0, 1);
 
@@ -2118,11 +1643,7 @@ mountAppShell(appRoot);
         ctx.arc(p.x, p.y, 4, 0, Math.PI * 2);
         ctx.fillStyle = `rgba(255, 245, 220, ${appear.toFixed(3)})`;
         ctx.fill();
-
-
       }
-
-      
 
       // Draw animated pixel NPC sprite at Fuyang on page 2
       function drawHighlightCityIcons(ctxRef) {
@@ -2464,6 +1985,15 @@ mountAppShell(appRoot);
           return; // Stop rAF loop; visibilitychange listener will resume
         }
 
+        // Frame throttle: when stable on map pages, skip every other frame to reduce GPU load
+        // Globe view always runs at full rate for smooth rotation
+        _frameSkipCounter++;
+        const isStableOnMap = visualPage >= 1 && progress === targetProgress && transitionDirection === 0 && !isDragging;
+        if (isStableOnMap && (_frameSkipCounter & 1)) {
+          requestAnimationFrame(draw);
+          return;
+        }
+
         // Frame-rate independent damping toward the current page target.
         const activeDamping = isReturningToGlobe
           ? RETURN_GLOBE_DAMPING
@@ -2472,39 +2002,23 @@ mountAppShell(appRoot);
         progress += (targetProgress - progress) * progressBlend;
         if (Math.abs(progress - targetProgress) < 0.002) progress = targetProgress;
 
+        // Only call updatePageUI when visualPage actually changes to avoid per-frame DOM thrashing
+        let prevVisualPage = visualPage;
         if (transitionDirection < 0) {
-          if (currentPage === 0 && progress < 0.18 && visualPage !== 0) {
-            visualPage = 0;
-            updatePageUI();
-          } else if (currentPage === 1 && progress < 1.72 && visualPage !== 1) {
-            visualPage = 1;
-            updatePageUI();
-          } else if (currentPage === 2 && progress < 2.72 && visualPage !== 2) {
-            visualPage = 2;
-            updatePageUI();
-          } else if (currentPage === 3 && progress < 3.72 && visualPage !== 3) {
-            visualPage = 3;
-          } else if (currentPage === 4 && progress < 4.72 && visualPage !== 4) {
-            visualPage = 4;
-            updatePageUI();
-          }
+          if (currentPage === 0 && progress < 0.18) visualPage = 0;
+          else if (currentPage === 1 && progress < 1.72) visualPage = 1;
+          else if (currentPage === 2 && progress < 2.72) visualPage = 2;
+          else if (currentPage === 3 && progress < 3.72) visualPage = 3;
+          else if (currentPage === 4 && progress < 4.72) visualPage = 4;
+          else if (currentPage === 5 && progress < 5.72) visualPage = 5;
         } else if (transitionDirection > 0) {
-          if (currentPage === 1 && progress > 0.28 && visualPage !== 1) {
-            visualPage = 1;
-            updatePageUI();
-          } else if (currentPage === 2 && progress > 1.18 && visualPage !== 2) {
-            visualPage = 2;
-            updatePageUI();
-         } else if (currentPage === 3 && progress > 2.18 && visualPage !== 3) {
-            visualPage = 3;
-            updatePageUI();
-          } else if (currentPage === 4 && progress > 3.18 && visualPage !== 4) {
-            visualPage = 4;
-          } else if (currentPage === 5 && progress > 4.18 && visualPage !== 5) {
-            visualPage = 5;
-            updatePageUI();
-          }
-       }
+          if (currentPage === 1 && progress > 0.28) visualPage = 1;
+          else if (currentPage === 2 && progress > 1.18) visualPage = 2;
+          else if (currentPage === 3 && progress > 2.18) visualPage = 3;
+          else if (currentPage === 4 && progress > 3.18) visualPage = 4;
+          else if (currentPage === 5 && progress > 4.18) visualPage = 5;
+        }
+        if (visualPage !== prevVisualPage) updatePageUI();
         if (progress === targetProgress) {
           transitionDirection = 0;
           isReturningToGlobe = false;
@@ -2516,6 +2030,9 @@ mountAppShell(appRoot);
         }
 
         ctx.clearRect(0, 0, width, height);
+
+        // Update precomputed rotation values for this frame
+        updateRotationCache();
 
         // Stars: fade out completely on the map page
         const starAlpha = 1 - smoothRange(0.1, 0.7, progress);

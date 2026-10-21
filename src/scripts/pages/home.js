@@ -1,3 +1,21 @@
+export const portfolioItems = [
+  { name: 'CodePilot', url: 'https://codepilot.cozyoct1.com' },
+  { name: 'MyoDino', url: 'https://myodino.cozyoct1.com' },
+  { name: 'Skills Hub', url: 'https://skillshub.cozyoct1.com' },
+  { name: 'MiniKV', url: 'https://minikv.cozyoct1.com' },
+  { name: 'MiniRPC', url: 'https://minirpc.cozyoct1.com' },
+  { name: 'Daily Report', url: 'https://dailyreport.cozyoct1.com' },
+];
+
+function renderPortfolioList() {
+  return portfolioItems.map(item => `
+    <a class="portfolio-item" href="${item.url}" target="_blank" rel="noopener noreferrer">
+      <span class="portfolio-item-name">${item.name}</span>
+      <span class="portfolio-item-arrow">↗</span>
+    </a>
+  `).join('');
+}
+
 export function renderHomePage() {
   return `
     <section class="page-section" id="page-1">
@@ -14,10 +32,18 @@ export function renderHomePage() {
             <li><span class="slash">/</span><span class="keyword">Agent</span></li>
             <li><span class="slash">/</span><span class="keyword">Application</span></li>
           </ul>
-          <div class="home-actions" aria-label="Homepage sections">
-            <button class="home-action-button" id="about-action-button" type="button" data-i18n="About">About</button>
-            <button class="home-action-button" type="button" id="blog-action-button" data-i18n="Daily">Daily</button>
-            <button class="home-action-button" type="button" disabled data-i18n="Projects">Projects</button>
+
+          <div class="home-actions">
+            <button class="portfolio-trigger" id="portfolio-trigger" type="button">
+              <span data-i18n="Portfolio">Portfolio</span>
+              <span class="portfolio-trigger-arrow">→</span>
+            </button>
+
+            <div class="portfolio-popover" id="portfolio-popover">
+              <div class="portfolio-popover-list">
+                ${renderPortfolioList()}
+              </div>
+            </div>
           </div>
         </div>
       </div>

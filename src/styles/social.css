@@ -59,6 +59,37 @@
       margin-bottom: 0.4rem;
     }
 
+/* ============ ICP Filing Footer ============ */
+    .icp-footer {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 50;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.5rem 1rem;
+      font-size: 0.7rem;
+      color: rgba(180, 200, 220, 0.35);
+      pointer-events: auto;
+    }
+
+    .icp-footer a {
+      color: rgba(180, 200, 220, 0.35);
+      text-decoration: none;
+      transition: color 0.3s ease;
+    }
+
+    .icp-footer a:hover {
+      color: rgba(255, 230, 180, 0.7);
+    }
+
+    .icp-separator {
+      opacity: 0.4;
+    }
+
     .social-icons::after {
       content: '';
       display: block;

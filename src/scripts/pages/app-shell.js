@@ -1,7 +1,6 @@
 import { places } from '../data/places.js';
 import { renderHomePage } from './home.js';
 import { renderPlacePage } from './place-page.js';
-import { renderBlogPage } from './blog-page.js';
 
 const CONTACT_EMAIL = 'zju_nwj@foxmail.com';
 
@@ -65,15 +64,26 @@ function renderPageNavigation() {
   `;
 }
 
+function renderIcpFooter() {
+  return `
+    <footer class="icp-footer" id="icp-footer">
+      <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">皖ICP备2026017471号</a>
+      <span class="icp-separator">|</span>
+      <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">皖ICP备2026017471号-1</a>
+    </footer>
+  `;
+}
+
 export function mountAppShell(root) {
   root.innerHTML = [
     renderLoadingScreen(),
     '<canvas id="globe-canvas"></canvas>',
     renderHomePage(),
-    renderBlogPage(),
+
     ...places.map(renderPlacePage),
     renderLanguageSwitcher(),
     renderSocialLinks(),
-    renderPageNavigation()
+    renderPageNavigation(),
+    renderIcpFooter()
   ].join('');
 }

@@ -2,10 +2,11 @@ export const zhTranslations = {
         'Initializing': '初始化中',
         'Ready': '已就绪',
         'AI Application Engineer': 'AI 应用工程师',
-        'About': '关于我',
+
         'Daily': '日报',
-        'Projects': '项目',
+
         'Drag to rotate': '拖拽旋转',
+        'Portfolio': '作品集',
         'First Stop': '第一站',
         'Second Stop': '第二站',
         'Third Stop': '第三站',
