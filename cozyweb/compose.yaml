@@ -1,0 +1,126 @@
+name: miniflux
+
+services:
+  miniflux-db:
+    image: docker.io/library/postgres@sha256:d3244e8ce3f165ee3c93d9c4a4b1d0fe48b3a89e2287b717fdcbbde92d405065
+    container_name: miniflux-db
+    restart: unless-stopped
+    user: "70:70"
+    read_only: true
+    mem_limit: 256m
+    mem_reservation: 96m
+    environment:
+      POSTGRES_USER: miniflux
+      POSTGRES_DB: miniflux
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_password
+      PGDATA: /var/lib/postgresql/data/pgdata
+      POSTGRES_INITDB_ARGS: --auth-host=scram-sha-256 --auth-local=trust
+    command:
+      - postgres
+      - -c
+      - shared_buffers=32MB
+      - -c
+      - effective_cache_size=128MB
+      - -c
+      - work_mem=2MB
+      - -c
+      - maintenance_work_mem=16MB
+      - -c
+      - max_connections=20
+      - -c
+      - wal_buffers=1MB
+    volumes:
+      - type: bind
+        source: ../../data/miniflux/postgres
+        target: /var/lib/postgresql/data
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ../../secrets/miniflux/db_password
+        target: /run/secrets/db_password
+        read_only: true
+        bind:
+          create_host_path: false
+    tmpfs:
+      - /tmp:size=16m,mode=1777
+      - /var/run/postgresql:size=8m,uid=70,gid=70,mode=0775
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U miniflux -d miniflux"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 30s
+    stop_grace_period: 30s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    networks:
+      - backend
+
+  miniflux:
+    image: docker.io/miniflux/miniflux@sha256:8fd6c3c434ecc3d4083306f83e03c0bb74c632e0f8378da5ead7e1773b0b89c9
+    container_name: miniflux
+    restart: unless-stopped
+    user: "65534:65534"
+    read_only: true
+    mem_limit: 128m
+    mem_reservation: 48m
+    depends_on:
+      miniflux-db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL_FILE: /run/secrets/database_url
+      RUN_MIGRATIONS: "1"
+      BASE_URL: https://rss.cozyweb.cloud/
+      HTTPS: "1"
+      DATABASE_MIN_CONNS: "1"
+      DATABASE_MAX_CONNS: "5"
+      WORKER_POOL_SIZE: "4"
+      BATCH_SIZE: "20"
+      POLLING_FREQUENCY: "60"
+      FETCHER_ALLOW_PRIVATE_NETWORKS: "0"
+      FETCHER_ALLOW_PRIVATE_FEED_PROXY: "0"
+      INTEGRATION_ALLOW_PRIVATE_NETWORKS: "0"
+      METRICS_COLLECTOR: "0"
+      LOG_FORMAT: json
+      LOG_LEVEL: info
+    volumes:
+      - type: bind
+        source: ../../secrets/miniflux/database_url
+        target: /run/secrets/database_url
+        read_only: true
+        bind:
+          create_host_path: false
+    tmpfs:
+      - /tmp:size=16m,uid=65534,gid=65534,mode=1777
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "/usr/bin/miniflux", "-healthcheck", "auto"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    networks:
+      - frontend
+      - backend
+
+networks:
+  frontend:
+    name: miniflux_frontend
+  backend:
+    name: miniflux_backend
+    internal: true

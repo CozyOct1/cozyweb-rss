@@ -1,1 +1,0 @@
--- Blog database schema has been cleared

@@ -1,0 +1,5 @@
+rss.cozyweb.cloud {
+    @reading_diary path /cozy-reading-diary/publish
+    reverse_proxy @reading_diary {$COZYWEB_READING_DIARY_UPSTREAM}
+    reverse_proxy miniflux:8080
+}

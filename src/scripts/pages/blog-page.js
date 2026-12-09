@@ -1,1 +1,0 @@
-// Blog page has been cleared
